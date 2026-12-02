@@ -1,0 +1,27 @@
+# Local development database + PostgREST. Start with:  npm run db:up   (then npm run db:migrate, npm run dev)
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mrtrady
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+  postgrest:
+    image: postgrest/postgrest:v14.1
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${AUTHENTICATOR_PASSWORD:-devpass}@db:5432/mrtrady
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET:-dev-only-secret-at-least-32-characters-long!!}
+      PGRST_DB_MAX_ROWS: "5000"
+    ports: ["3001:3000"]
+    restart: unless-stopped
+volumes:
+  pgdata:

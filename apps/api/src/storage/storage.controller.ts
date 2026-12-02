@@ -1,0 +1,85 @@
+import { Controller, Delete, Get, HttpCode, Param, Post, Query, Req, Res } from "@nestjs/common";
+import type { Request, Response } from "express";
+import { claimsFrom } from "../common/request-context";
+import type { Claims } from "../common/db";
+import { StorageError, guessType, storage } from "./storage.service";
+
+const anon: Claims = { role: "anon" };
+const pathOf = (p: string | string[]) => (Array.isArray(p) ? p.join("/") : p);
+
+async function caller(req: Request): Promise<Claims> {
+  const { claims } = await claimsFrom(req);
+  return claims ?? anon;
+}
+function fail(res: Response, e: unknown) {
+  if (e instanceof StorageError) return res.status(e.status).json({ error: e.message, statusCode: String(e.status) });
+  console.error(e);
+  return res.status(500).json({ error: "Storage error" });
+}
+
+/** Same surface as supabase.storage (upload / download / signed URL / remove / public URL). */
+@Controller("api/storage")
+export class StorageController {
+  // Declared before the generic upload route so /object/sign/... is not treated as an upload.
+  @Post("object/sign/:bucket/*path")
+  @HttpCode(200)
+  async sign(@Req() req: Request, @Res() res: Response, @Param("bucket") bucket: string, @Param("path") path: string | string[]) {
+    try {
+      const body = req.body && Buffer.isBuffer(req.body) && req.body.length ? JSON.parse(req.body.toString()) : {};
+      const url = await storage.signedUrl(await caller(req), bucket, pathOf(path), Number(body.expiresIn ?? 3600));
+      return res.json({ signedURL: url });
+    } catch (e) { return fail(res, e); }
+  }
+
+  @Post("object/:bucket/*path")
+  @HttpCode(200)
+  async upload(@Req() req: Request, @Res() res: Response, @Param("bucket") bucket: string, @Param("path") path: string | string[]) {
+    try {
+      const p = pathOf(path);
+      const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      const type = (req.headers["content-type"] as string) || guessType(p);
+      const r = await storage.upload(await caller(req), bucket, p, body, type, req.headers["x-upsert"] === "true");
+      return res.json({ Key: r.fullPath, Id: r.id, path: r.path });
+    } catch (e) { return fail(res, e); }
+  }
+
+  @Get("object/authenticated/:bucket/*path")
+  async download(@Req() req: Request, @Res() res: Response, @Param("bucket") bucket: string, @Param("path") path: string | string[]) {
+    try {
+      const p = pathOf(path);
+      const bytes = await storage.download(await caller(req), bucket, p);
+      res.setHeader("content-type", guessType(p));
+      res.setHeader("cache-control", "private, max-age=60");
+      return res.send(bytes);
+    } catch (e) { return fail(res, e); }
+  }
+
+  @Get("object/public/:bucket/*path")
+  async publicFile(@Res() res: Response, @Param("bucket") bucket: string, @Param("path") path: string | string[]) {
+    try {
+      const p = pathOf(path);
+      res.setHeader("content-type", guessType(p));
+      res.setHeader("cache-control", "public, max-age=3600");
+      return res.send(await storage.readPublic(bucket, p));
+    } catch (e) { return fail(res, e); }
+  }
+
+  @Delete("object/:bucket")
+  async remove(@Req() req: Request, @Res() res: Response, @Param("bucket") bucket: string) {
+    try {
+      const body = Buffer.isBuffer(req.body) && req.body.length ? JSON.parse(req.body.toString()) : {};
+      return res.json(await storage.remove(await caller(req), bucket, body.prefixes ?? []));
+    } catch (e) { return fail(res, e); }
+  }
+
+  @Get("signed/:token")
+  async signed(@Res() res: Response, @Param("token") token: string, @Query("download") download?: string) {
+    try {
+      const r = await storage.readSigned(token);
+      res.setHeader("content-type", guessType(r.path));
+      res.setHeader("cache-control", "private, max-age=300");
+      if (download != null) res.setHeader("content-disposition", `attachment; filename="${(download || r.path.split("/").pop() || "file").replace(/"/g, "")}"`);
+      return res.send(r.bytes);
+    } catch (e) { return fail(res, e); }
+  }
+}

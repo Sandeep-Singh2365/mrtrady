@@ -1,0 +1,3 @@
+REVOKE EXECUTE ON FUNCTION public.current_org_for(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.current_org_id(), public.is_org_member(uuid), public.org_role(uuid), public.is_platform_admin(), public.shares_org(uuid), public.seat_limit(uuid), public.seat_count(uuid), public.org_writable(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.current_org_id(), public.is_org_member(uuid), public.org_role(uuid), public.is_platform_admin(), public.shares_org(uuid), public.seat_limit(uuid), public.seat_count(uuid), public.org_writable(uuid) TO authenticated;

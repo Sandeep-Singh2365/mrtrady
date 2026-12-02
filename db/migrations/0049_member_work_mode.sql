@@ -1,0 +1,2 @@
+ALTER TABLE public.organization_members ADD COLUMN IF NOT EXISTS work_mode text CHECK (work_mode IN ('office','field','both'));
+COMMENT ON COLUMN public.organization_members.work_mode IS 'Owner-chosen app mode; null = role default (office roles both, staff field)';

@@ -1,0 +1,30 @@
+{
+  "name": "mrtrady",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
+    "build": "npm run build -w apps/api && npm run build -w apps/web",
+    "typecheck": "npm run typecheck -w apps/api && npm run typecheck -w apps/web",
+    "test": "npm run test -w apps/web",
+    "db:migrate": "node db/migrate.mjs",
+    "db:status": "node db/migrate.mjs --status",
+    "db:up": "docker compose up -d db postgrest",
+    "db:down": "docker compose down",
+    "smoke": "node scripts/smoke.mjs",
+    "gen": "npm run gen -w apps/api && node scripts/gen-fn-types.mjs && node scripts/port-web.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

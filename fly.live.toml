@@ -1,0 +1,31 @@
+# Fly.io config for the LIVE API (Sydney). Deploy from the repo root:
+#   fly deploy -c fly.live.toml
+app = "mrtrady-api"
+primary_region = "syd"
+
+[build]
+  dockerfile = "Dockerfile.api"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+  SCHEDULER_ENABLED = "true"
+  AUTH_AUTOCONFIRM = "false"
+  STORAGE_DRIVER = "s3"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    path = "/api/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

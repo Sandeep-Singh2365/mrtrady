@@ -1,0 +1,14 @@
+{
+  // Emits .d.ts for the server functions so the web app gets exact argument/return types
+  // without type-checking (or bundling) server code. Run: npm run types -w apps/api
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "outDir": "fn-types",
+    "rootDir": "..",
+    "noCheck": true
+  },
+  "include": ["src/app/lib/*.functions.ts"]
+}

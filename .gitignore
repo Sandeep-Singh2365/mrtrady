@@ -1,0 +1,15 @@
+node_modules
+.env
+.env.*
+!.env.example
+dist
+.next
+out
+.turbo
+*.log
+*.backup
+*.dump
+.storage-local
+coverage
+.vercel
+.DS_Store

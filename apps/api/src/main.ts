@@ -1,0 +1,51 @@
+import "reflect-metadata";
+import { Controller, Get, Module } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import cookieParser from "cookie-parser";
+import express from "express";
+import { config } from "./config";
+import { pool } from "./common/db";
+import { AuthController } from "./auth/auth.controller";
+import { DataController } from "./data/data.controller";
+import { StorageController } from "./storage/storage.controller";
+import { FunctionsController, serverFnIds } from "./fn/fn.controller";
+import { RoutesController } from "./routes/routes.controller";
+import { startScheduler } from "./scheduler/scheduler";
+import { startEmbeddedPostgrest } from "./postgrest";
+
+@Controller("api")
+class HealthController {
+  @Get("health")
+  async health() {
+    const db = await pool.query("select 1 as ok").then(() => "ok", (e) => `error: ${e.message}`);
+    const rest = await fetch(config.postgrestUrl + "/").then((r) => (r.ok ? "ok" : `status ${r.status}`), (e) => `error: ${e.message}`);
+    return { status: db === "ok" && rest === "ok" ? "ok" : "degraded", db, postgrest: rest, functions: serverFnIds().length, time: new Date().toISOString() };
+  }
+}
+
+@Module({ controllers: [HealthController, AuthController, DataController, StorageController, FunctionsController, RoutesController] })
+class AppModule {}
+
+async function bootstrap() {
+  startEmbeddedPostgrest();
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false, logger: ["error", "warn", "log"] });
+  app.set("trust proxy", true);
+  app.use(cookieParser());
+  // Raw bodies where the original code needs exact bytes (webhook signatures, file uploads, proxied queries).
+  app.use(["/api/data", "/api/public", "/api/storage", "/api/fn"], express.raw({ type: () => true, limit: "30mb" }));
+  app.use(express.json({ limit: "2mb" }));
+  // CSRF: state-changing calls must carry a custom header (browsers can't add it cross-site without CORS approval)
+  // or a Bearer token (mobile app). Public webhooks are exempt.
+  app.use((req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (["GET", "HEAD", "OPTIONS"].includes(req.method) || req.path.startsWith("/api/public/")) return next();
+    if (req.headers["x-mt-client"] || req.headers.authorization?.startsWith("Bearer ")) return next();
+    res.status(403).json({ error: "Missing x-mt-client header" });
+  });
+  app.enableCors({ origin: config.corsOrigins, credentials: true });
+  app.enableShutdownHooks();
+  await app.listen(config.port, "0.0.0.0");
+  console.log(`[api] listening on :${config.port}  (postgrest: ${config.postgrestUrl})`);
+  startScheduler();
+}
+void bootstrap();

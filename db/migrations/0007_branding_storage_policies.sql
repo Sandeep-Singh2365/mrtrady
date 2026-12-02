@@ -1,0 +1,3 @@
+CREATE POLICY "Office uploads branding" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'branding' AND public.is_office(auth.uid()));
+CREATE POLICY "Office updates branding" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'branding' AND public.is_office(auth.uid()));
+CREATE POLICY "Office deletes branding" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'branding' AND public.is_office(auth.uid()));

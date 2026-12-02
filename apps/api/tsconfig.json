@@ -1,0 +1,53 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "noImplicitAny": false,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "jsx": "react-jsx",
+    "types": [
+      "node"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@tanstack/react-start": [
+        "./src/compat/react-start.ts"
+      ],
+      "@tanstack/react-start/server": [
+        "./src/compat/react-start-server.ts"
+      ],
+      "@tanstack/react-router": [
+        "./src/compat/react-router.ts"
+      ],
+      "@/integrations/supabase/client.server": [
+        "./src/compat/supabase/client.server.ts"
+      ],
+      "@/integrations/supabase/auth-middleware": [
+        "./src/compat/supabase/auth-middleware.ts"
+      ],
+      "@/integrations/supabase/cron-auth": [
+        "./src/compat/supabase/cron-auth.ts"
+      ],
+      "@/*": [
+        "./src/app/*",
+        "../web/src/*"
+      ],
+      "@supabase/supabase-js": [
+        "./src/compat/supabase-js.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}

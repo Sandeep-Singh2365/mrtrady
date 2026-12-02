@@ -1,0 +1,1 @@
+ALTER TABLE public.platform_settings ADD COLUMN IF NOT EXISTS demo_login_enabled boolean NOT NULL DEFAULT true;

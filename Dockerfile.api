@@ -1,0 +1,27 @@
+# API image: NestJS (bundled into one file) + PostgREST. One container, one port.
+# Build from the repo root:  docker build -f Dockerfile.api -t mrtrady-api .
+FROM node:24-bookworm-slim AS build
+WORKDIR /repo
+COPY package.json package-lock.json ./
+COPY apps/api/package.json apps/api/
+COPY apps/web/package.json apps/web/
+RUN npm ci --no-audit --no-fund --ignore-scripts
+COPY apps/api apps/api
+COPY apps/web/src apps/web/src
+RUN npm run build -w apps/api
+
+FROM node:24-bookworm-slim
+ARG PGRST_VERSION=v14.1
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils \
+ && curl -fsSL "https://github.com/PostgREST/postgrest/releases/download/${PGRST_VERSION}/postgrest-${PGRST_VERSION}-linux-static-x86-64.tar.xz" | tar -xJ -C /usr/local/bin \
+ && apt-get purge -y curl xz-utils && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=build /repo/apps/api/dist ./dist
+COPY db ./db
+# bundled runner (includes the pg driver) replaces the source script
+COPY --from=build /repo/apps/api/dist/migrate.mjs ./db/migrate.mjs
+ENV NODE_ENV=production PORT=8080 POSTGREST_EMBEDDED=true POSTGREST_URL=http://127.0.0.1:3001
+EXPOSE 8080
+USER node
+# Migrations run on every deploy (idempotent), then the API starts.
+CMD ["sh", "-c", "node db/migrate.mjs && node --enable-source-maps dist/main.js"]

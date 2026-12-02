@@ -1,0 +1,1 @@
+ALTER TABLE public.invoices DROP CONSTRAINT IF EXISTS invoices_for_client_id_fkey;

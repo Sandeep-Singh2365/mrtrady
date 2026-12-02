@@ -1,0 +1,1 @@
+SELECT cron.schedule('mr-trady-phase4-daily', '23 19 * * *', $$SELECT public.queue_followups(); SELECT public.generate_service_plan_jobs();$$);

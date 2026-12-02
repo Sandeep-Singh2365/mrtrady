@@ -1,0 +1,42 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, staging]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: mrtrady }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/mrtrady
+      AUTHENTICATOR_PASSWORD: ci-pass
+      JWT_SECRET: ci-only-secret-at-least-32-characters-long!!
+      CRON_SECRET: ci-cron
+      PUBLIC_APP_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Migrate a fresh database
+        run: npm run db:migrate
+      - name: Start API (with embedded PostgREST) and web
+        run: |
+          curl -fsSL https://github.com/PostgREST/postgrest/releases/download/v14.1/postgrest-v14.1-linux-static-x86-64.tar.xz | tar -xJ -C /usr/local/bin
+          POSTGREST_EMBEDDED=true PORT=4000 node apps/api/dist/main.js > api.log 2>&1 &
+          API_ORIGIN=http://127.0.0.1:4000 npm run start -w apps/web > web.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/api/health && break; sleep 2; done
+      - name: End-to-end smoke test (auth, RLS, RPCs, storage, server functions)
+        run: npm run smoke -- http://localhost:3000
+      - if: failure()
+        run: tail -100 api.log web.log
