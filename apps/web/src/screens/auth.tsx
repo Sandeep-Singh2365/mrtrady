@@ -48,6 +48,8 @@ function AuthPage() {
   const [demoAsk, setDemoAsk] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
   const [mfa, setMfa] = useState<string | null>(null);
+  const [forgot, setForgot] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   const [code, setCode] = useState("");
 
   async function needsCode() {
@@ -69,7 +71,7 @@ function AuthPage() {
     if (!token) return;
     void supabase.auth.verifyOtp({ token_hash: token, type: recovery ? "recovery" : "magiclink" }).then(async ({ error }) => {
       if (error) { toast.error(error.message); return; }
-      if (recovery) { toast.success("Signed in — set a new password in Security"); navigate({ to: "/security" }); return; }
+      if (recovery) { toast.success("Signed in — set a new password below"); navigate({ to: "/security", hash: "password" }); return; }
       navigate({ to: await home() });
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -99,6 +101,20 @@ function AuthPage() {
         toast.success("Check your email to confirm your account.");
         setMode("in");
       }
+    } catch (err) {
+      toast.error(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendReset(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/auth` });
+      if (error) throw error;
+      setResetSent(true);
     } catch (err) {
       toast.error(err);
     } finally {
@@ -159,6 +175,25 @@ function AuthPage() {
             <Button className="w-full" disabled={code.trim().length !== 6}>Verify</Button>
             <button type="button" className="w-full text-sm text-muted-foreground" onClick={async () => { await supabase.auth.signOut(); setMfa(null); }}>Use a different account</button>
           </form>
+        ) : forgot ? (
+          <form onSubmit={sendReset} className="w-full max-w-sm space-y-4">
+            <h1 className="text-3xl font-bold">Reset your password</h1>
+            {resetSent ? (
+              <p className="text-sm text-muted-foreground">If <span className="font-medium text-foreground">{email.trim()}</span> has a Mr Trady account, we've sent it a link to set a new password. The link works for 1 hour.</p>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">Enter your email and we'll send you a link to set a new password.</p>
+                <div className="space-y-1.5">
+                  <Label>Email</Label>
+                  <Input type="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} required />
+                </div>
+                <Button className="w-full" disabled={busy}>Send reset link</Button>
+              </>
+            )}
+            <button type="button" className="w-full text-sm text-muted-foreground hover:text-primary" onClick={() => { setForgot(false); setResetSent(false); }}>
+              Back to sign in
+            </button>
+          </form>
         ) : (
         <form onSubmit={submit} className="w-full max-w-sm space-y-4">
           <h1 className="text-3xl font-bold">{mode === "in" ? "Welcome back" : "Create account"}</h1>
@@ -197,10 +232,17 @@ function AuthPage() {
             <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div className="space-y-1.5">
-            <Label>Password</Label>
+            <div className="flex items-center justify-between">
+              <Label>Password</Label>
+              {mode === "in" && (
+                <button type="button" className="text-xs text-muted-foreground hover:text-primary" onClick={() => setForgot(true)}>
+                  Forgot password?
+                </button>
+              )}
+            </div>
             <Input
               type="password"
-              minLength={6}
+              minLength={mode === "up" ? 8 : 6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required

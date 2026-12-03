@@ -8,7 +8,8 @@ const anon: Claims = { role: "anon" };
 const pathOf = (p: string | string[]) => (Array.isArray(p) ? p.join("/") : p);
 
 async function caller(req: Request): Promise<Claims> {
-  const { claims } = await claimsFrom(req);
+  const { claims, mfaPending } = await claimsFrom(req);
+  if (mfaPending) throw new StorageError("Enter your two-step code to continue", 403);
   return claims ?? anon;
 }
 function fail(res: Response, e: unknown) {
