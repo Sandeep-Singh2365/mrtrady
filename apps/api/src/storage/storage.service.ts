@@ -9,7 +9,7 @@ import { signPayload, verifyPayload } from "../common/jwt";
 /**
  * File storage with the SAME access rules as before: every operation first runs against storage.objects
  * as the caller's role, so the original RLS policies (storage_path_allowed, branding office-only, ...) decide.
- * Bytes live in a switchable backend (STORAGE_DRIVER):
+ * Bytes live in a switchable backend (FILE_STORAGE_DRIVER):
  *   local       — ./.storage-local on disk (development)
  *   s3          — any S3-compatible store: Cloudflare R2, Fly Tigris, AWS S3 (S3_* or AWS_* variables)
  *   vercel-blob — Vercel Blob, private store (BLOB_READ_WRITE_TOKEN)

@@ -24,7 +24,7 @@ export const config = {
   cookieDomain: env("COOKIE_DOMAIN") || undefined,
   autoConfirmEmail: env("AUTH_AUTOCONFIRM", "true") === "true",
   storage: {
-    driver: env("STORAGE_DRIVER", "local") as "local" | "s3" | "vercel-blob",
+    driver: env("FILE_STORAGE_DRIVER", "local") as "local" | "s3" | "vercel-blob",
     localDir: env("STORAGE_LOCAL_DIR", "../../.storage-local")!,
     /** Keeps environments apart when they share one store, e.g. "staging/" and "live/". */
     keyPrefix: env("STORAGE_KEY_PREFIX", "")!,
