@@ -3,6 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { config } from "../config";
 import type { Claims } from "./db";
 import { getServiceToken } from "./jwt";
+import { postgrestFetch } from "./postgrest-fetch";
 import { storage, guessType } from "../storage/storage.service";
 import { authService } from "../auth/auth.service";
 
@@ -17,7 +18,7 @@ export function createDbClient(opts: { token: () => Promise<string> | string; cl
     const t = await opts.token();
     const h = new Headers(init?.headers);
     h.set("Authorization", `Bearer ${t}`);
-    return fetch(input, { ...init, headers: h });
+    return postgrestFetch(input, { ...init, headers: h });
   };
   const client = new PostgrestClient<Database>(config.postgrestUrl, { fetch: lazyFetch });
 

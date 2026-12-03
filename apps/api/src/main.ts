@@ -6,12 +6,14 @@ import cookieParser from "cookie-parser";
 import express from "express";
 import { config } from "./config";
 import { pool } from "./common/db";
+import { postgrestFetch } from "./common/postgrest-fetch";
 import { AuthController } from "./auth/auth.controller";
 import { DataController } from "./data/data.controller";
 import { StorageController } from "./storage/storage.controller";
 import { FunctionsController, serverFnIds } from "./fn/fn.controller";
 import { RoutesController } from "./routes/routes.controller";
-import { startScheduler } from "./scheduler/scheduler";
+import { maybeTickInBackground, startScheduler } from "./scheduler/scheduler";
+import { CronController } from "./scheduler/cron.controller";
 import { startEmbeddedPostgrest } from "./postgrest";
 
 @Controller("api")
@@ -19,12 +21,12 @@ class HealthController {
   @Get("health")
   async health() {
     const db = await pool.query("select 1 as ok").then(() => "ok", (e) => `error: ${e.message}`);
-    const rest = await fetch(config.postgrestUrl + "/").then((r) => (r.ok ? "ok" : `status ${r.status}`), (e) => `error: ${e.message}`);
+    const rest = await postgrestFetch(config.postgrestUrl + "/").then((r) => (r.ok ? "ok" : `status ${r.status}`), (e) => `error: ${e.message}`);
     return { status: db === "ok" && rest === "ok" ? "ok" : "degraded", db, postgrest: rest, functions: serverFnIds().length, time: new Date().toISOString() };
   }
 }
 
-@Module({ controllers: [HealthController, AuthController, DataController, StorageController, FunctionsController, RoutesController] })
+@Module({ controllers: [HealthController, CronController, AuthController, DataController, StorageController, FunctionsController, RoutesController] })
 class AppModule {}
 
 async function bootstrap() {
@@ -42,6 +44,7 @@ async function bootstrap() {
     if (req.headers["x-mt-client"] || req.headers.authorization?.startsWith("Bearer ")) return next();
     res.status(403).json({ error: "Missing x-mt-client header" });
   });
+  app.use((_req: express.Request, _res: express.Response, next: express.NextFunction) => { maybeTickInBackground(); next(); });
   app.enableCors({ origin: config.corsOrigins, credentials: true });
   app.enableShutdownHooks();
   await app.listen(config.port, "0.0.0.0");
