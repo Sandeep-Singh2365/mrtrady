@@ -1,13 +1,14 @@
 import type { NextConfig } from "next";
 
-// The browser only talks to this origin. /api/* is forwarded to the NestJS API (cookies stay first-party).
-const API_ORIGIN = process.env["API_ORIGIN"] ?? "http://127.0.0.1:4000";
+// The browser only talks to this origin. /api/* goes to the NestJS API (cookies stay first-party):
+// on Vercel the project's services routing does it (vercel.json); elsewhere this rewrite forwards to API_ORIGIN.
+const API_ORIGIN = process.env["API_ORIGIN"] ?? (process.env["VERCEL"] ? "" : "http://127.0.0.1:4000");
 
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${API_ORIGIN}/api/:path*` }];
+    return API_ORIGIN ? [{ source: "/api/:path*", destination: `${API_ORIGIN}/api/:path*` }] : [];
   },
   async headers() {
     return [

@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import { config } from "../config";
 import { tokenFrom } from "../common/request-context";
 import { verifyToken } from "../common/jwt";
+import { postgrestFetch } from "../common/postgrest-fetch";
 
 // Headers PostgREST understands; everything else is dropped.
 const FORWARD_REQ = ["accept", "content-type", "prefer", "range", "range-unit", "accept-profile", "content-profile"];
@@ -30,7 +31,7 @@ export class DataController {
     const body = req.method === "GET" || req.method === "HEAD" ? undefined : (req.body as Buffer | undefined);
     let upstream: globalThis.Response;
     try {
-      upstream = await fetch(config.postgrestUrl + sub, { method: req.method, headers, body: body?.length ? new Uint8Array(body) : undefined });
+      upstream = await postgrestFetch(config.postgrestUrl + sub, { method: req.method, headers, body: body?.length ? new Uint8Array(body) : undefined });
     } catch (e) {
       console.error("[data] PostgREST unreachable", e);
       return res.status(503).json({ code: "PGRST000", message: "Database API is unavailable" });
