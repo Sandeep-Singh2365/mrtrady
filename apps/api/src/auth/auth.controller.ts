@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Post, Put, Query, Req, Res } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req, Res } from "@nestjs/common";
 import { randomBytes } from "node:crypto";
 import { signPayload, verifyPayload } from "../common/jwt";
 import { sql } from "../common/db";
@@ -7,8 +7,9 @@ import { config } from "../config";
 import { ACCESS_COOKIE, REFRESH_COOKIE, claimsFrom } from "../common/request-context";
 import { AuthError, authService } from "./auth.service";
 import { sendEmail } from "../common/email";
+import { RULES, RateLimitError, clientIp, limit, resetLimit } from "../common/rate-limit";
 
-const meta = (req: Request) => ({ ua: req.headers["user-agent"], ip: (req.headers["x-forwarded-for"] as string)?.split(",")[0] ?? req.ip });
+const meta = (req: Request) => ({ ua: req.headers["user-agent"], ip: clientIp(req) });
 const cookieBase = () => ({ httpOnly: true, sameSite: "lax" as const, secure: config.isProd, domain: config.cookieDomain });
 
 function setSessionCookies(res: Response, s: { access_token: string; refresh_token: string }) {
@@ -25,6 +26,7 @@ const publicSession = (req: Request, s: any) =>
 
 function fail(res: Response, e: unknown) {
   if (e instanceof AuthError) return res.status(e.status).json({ error: e.message, code: e.code });
+  if (e instanceof RateLimitError) { res.setHeader("Retry-After", String(e.retryAfterSec)); return res.status(429).json({ error: e.message, code: e.code }); }
   console.error(e);
   return res.status(500).json({ error: "Something went wrong" });
 }
@@ -35,6 +37,7 @@ export class AuthController {
   @HttpCode(200)
   async signup(@Req() req: Request, @Res() res: Response, @Body() b: { email: string; password: string; data?: Record<string, unknown> }) {
     try {
+      await limit([RULES.signupIp, clientIp(req)]);
       const user = await authService.createUser({ email: b.email, password: b.password, user_metadata: b.data });
       if (!user.email_confirmed_at) {
         const t = await authService.createOneTimeToken(user.email!, "magiclink", 24 * 60);
@@ -51,7 +54,10 @@ export class AuthController {
   @HttpCode(200)
   async login(@Req() req: Request, @Res() res: Response, @Body() b: { email: string; password: string }) {
     try {
-      const user = await authService.passwordLogin(b.email ?? "", b.password ?? "");
+      const email = (b.email ?? "").trim().toLowerCase();
+      await limit([RULES.loginIp, clientIp(req)], [RULES.loginEmail, email]);
+      const user = await authService.passwordLogin(email, b.password ?? "");
+      await resetLimit(RULES.loginEmail, email);
       const s = await authService.createSession(user, meta(req));
       setSessionCookies(res, s);
       return res.json({ user, session: publicSession(req, s) });
@@ -64,10 +70,11 @@ export class AuthController {
     try {
       const token = b?.refresh_token ?? req.cookies?.[REFRESH_COOKIE];
       if (!token) throw new AuthError("No session", 401, "no_session");
+      await limit([RULES.refreshIp, clientIp(req)]);
       const s = await authService.refresh(token, meta(req));
       setSessionCookies(res, s);
       return res.json({ user: s.user, session: publicSession(req, s) });
-    } catch (e) { clearSessionCookies(res); return fail(res, e); }
+    } catch (e) { if (!(e instanceof RateLimitError)) clearSessionCookies(res); return fail(res, e); }
   }
 
   @Post("logout")
@@ -81,7 +88,7 @@ export class AuthController {
 
   @Get("user")
   async me(@Req() req: Request, @Res() res: Response) {
-    const { claims } = await claimsFrom(req);
+    const { claims } = await claimsFrom(req, { allowPartial: true });
     if (!claims?.sub) return res.status(401).json({ error: "Not signed in", code: "no_session" });
     const user = await authService.getUser(claims.sub);
     if (!user) return res.status(401).json({ error: "User not found", code: "user_not_found" });
@@ -91,9 +98,14 @@ export class AuthController {
   @Put("user")
   async update(@Req() req: Request, @Res() res: Response, @Body() b: { email?: string; password?: string; data?: Record<string, unknown> }) {
     try {
-      const { claims } = await claimsFrom(req);
+      const { claims, mfaPending } = await claimsFrom(req, { allowPartial: true });
       if (!claims?.sub) throw new AuthError("Not signed in", 401, "no_session");
-      return res.json({ user: await authService.updateUser(claims.sub, { email: b.email, password: b.password, data: b.data }) });
+      if (mfaPending) throw new AuthError("Enter your two-step code to continue", 403, "mfa_required");
+      if (b.password != null) await limit([RULES.passwordUser, claims.sub]);
+      const user = await authService.updateUser(claims.sub, { email: b.email, password: b.password, data: b.data });
+      // A new password signs every other device out (this one stays signed in).
+      if (b.password != null) await authService.revokeOtherSessions(claims.sub, claims["session_id"] as string | undefined);
+      return res.json({ user });
     } catch (e) { return fail(res, e); }
   }
 
@@ -102,6 +114,7 @@ export class AuthController {
   @HttpCode(200)
   async verify(@Req() req: Request, @Res() res: Response, @Body() b: { token_hash: string; type: "magiclink" | "recovery" | "signup" | "email" }) {
     try {
+      await limit([RULES.verifyIp, clientIp(req)]);
       const purpose = b.type === "recovery" ? "recovery" : "magiclink";
       const user = await authService.consumeOneTimeToken(b.token_hash, purpose);
       const s = await authService.createSession(user, meta(req));
@@ -112,10 +125,80 @@ export class AuthController {
 
   @Post("recover")
   @HttpCode(200)
-  async recover(@Body() b: { email: string; redirect_to?: string }) {
-    const t = await authService.createOneTimeToken(b.email ?? "", "recovery", 60);
-    if (t) await sendEmail(b.email, "Reset your Mr Trady password", `Reset your password: ${config.publicAppUrl}/auth?recovery=${t.token}`);
-    return { ok: true };   // same answer whether or not the email exists
+  async recover(@Req() req: Request, @Res() res: Response, @Body() b: { email: string; redirect_to?: string }) {
+    try {
+      const email = (b.email ?? "").trim().toLowerCase();
+      await limit([RULES.recoverIp, clientIp(req)], [RULES.recoverEmail, email]);
+      const t = await authService.createOneTimeToken(email, "recovery", 60);
+      if (t) await sendEmail(email, "Reset your Mr Trady password", `Reset your password: ${config.publicAppUrl}/auth?recovery=${t.token}`);
+      return res.json({ ok: true });   // same answer whether or not the email exists
+    } catch (e) { return fail(res, e); }
+  }
+
+  // ---------- two-step sign-in (authenticator app codes) ----------
+  /** Assurance level of this session and the level the user can reach (Supabase getAuthenticatorAssuranceLevel). */
+  @Get("aal")
+  async aal(@Req() req: Request, @Res() res: Response) {
+    const { claims } = await claimsFrom(req, { allowPartial: true });
+    if (!claims?.sub) return res.status(401).json({ error: "Not signed in", code: "no_session" });
+    const has = await authService.hasVerifiedFactor(claims.sub);
+    const current = claims["aal"] === "aal2" ? "aal2" : "aal1";
+    return res.json({ currentLevel: current, nextLevel: has ? "aal2" : current, currentAuthenticationMethods: claims["amr"] ?? [] });
+  }
+
+  @Get("factors")
+  async factors(@Req() req: Request, @Res() res: Response) {
+    const { claims } = await claimsFrom(req, { allowPartial: true });
+    if (!claims?.sub) return res.status(401).json({ error: "Not signed in", code: "no_session" });
+    return res.json({ factors: await authService.listFactors(claims.sub) });
+  }
+
+  @Post("factors")
+  @HttpCode(200)
+  async enroll(@Req() req: Request, @Res() res: Response, @Body() b: { friendly_name?: string }) {
+    try {
+      const { claims, mfaPending } = await claimsFrom(req, { allowPartial: true });
+      if (!claims?.sub) throw new AuthError("Not signed in", 401, "no_session");
+      if (mfaPending) throw new AuthError("Enter your two-step code to continue", 403, "mfa_required");
+      const user = await authService.getUser(claims.sub);
+      if (!user) throw new AuthError("User not found", 401, "user_not_found");
+      return res.json(await authService.enrollFactor(user, b?.friendly_name));
+    } catch (e) { return fail(res, e); }
+  }
+
+  /** Checks a code. Turns a new factor on, and lifts this session to aal2 (fresh cookies). */
+  @Post("factors/:id/verify")
+  @HttpCode(200)
+  async verifyFactor(@Req() req: Request, @Res() res: Response, @Param("id") id: string, @Body() b: { code: string }) {
+    try {
+      const { claims } = await claimsFrom(req, { allowPartial: true });
+      if (!claims?.sub) throw new AuthError("Not signed in", 401, "no_session");
+      await limit([RULES.mfaUser, claims.sub]);
+      await authService.verifyFactor(claims.sub, id, String(b?.code ?? ""));
+      await resetLimit(RULES.mfaUser, claims.sub);
+      const user = await authService.getUser(claims.sub);
+      if (!user) throw new AuthError("User not found", 401, "user_not_found");
+      const s = await authService.upgradeSession(user, claims["session_id"] as string | undefined, "aal2", meta(req));
+      setSessionCookies(res, s);
+      return res.json({ user, session: publicSession(req, s) });
+    } catch (e) { return fail(res, e); }
+  }
+
+  /** Removes a factor. Removing a working authenticator needs a session that already passed a code (as Supabase). */
+  @Delete("factors/:id")
+  async unenroll(@Req() req: Request, @Res() res: Response, @Param("id") id: string) {
+    try {
+      const { claims } = await claimsFrom(req, { allowPartial: true });
+      if (!claims?.sub) throw new AuthError("Not signed in", 401, "no_session");
+      const f = (await authService.listFactors(claims.sub)).find((x) => x.id === id);
+      if (!f) throw new AuthError("Authenticator not found", 404, "mfa_factor_not_found");
+      if (f.status === "verified" && claims["aal"] !== "aal2") throw new AuthError("Enter a code from your authenticator first", 403, "insufficient_aal");
+      await authService.unenrollFactor(claims.sub, id);
+      // Fresh token so the "two-step is on" flag in it matches.
+      const user = await authService.getUser(claims.sub);
+      if (user) setSessionCookies(res, await authService.upgradeSession(user, claims["session_id"] as string | undefined, claims["aal"] === "aal2" ? "aal2" : "aal1", meta(req)));
+      return res.json({ id });
+    } catch (e) { return fail(res, e); }
   }
 
   // ---------- Google sign-in (replaces Lovable's OAuth broker) ----------

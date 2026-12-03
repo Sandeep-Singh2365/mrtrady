@@ -48,6 +48,7 @@ export const accountRepo = {
   savePrefs: (userId: string, patch: Record<string, unknown>) => supabase.from("user_preferences").upsert({ user_id: userId, ...patch, updated_at: new Date().toISOString() }, { onConflict: "user_id" }),
   updateProfile: (userId: string, patch: TablesUpdate<"profiles">) => supabase.from("profiles").update(patch).eq("id", userId),
   signOut: () => supabase.auth.signOut(),
+  changePassword: (password: string) => supabase.auth.updateUser({ password }),
   mfaFactors: () => supabase.auth.mfa.listFactors(),
   mfaUnenroll: (factorId: string) => supabase.auth.mfa.unenroll({ factorId }),
   mfaEnroll: () => supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Phone ${Date.now()}` }),

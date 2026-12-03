@@ -1,6 +1,7 @@
 import { All, Controller, Param, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { als, claimsFrom, toWebRequest } from "../common/request-context";
+import { RULES, RateLimitError, clientIp, limit } from "../common/rate-limit";
+import { MFA_REQUIRED, als, claimsFrom, toWebRequest } from "../common/request-context";
 import { runServerFn, type ServerFnMeta } from "../compat/react-start";
 import { serverFnModules } from "./registry.generated";
 
@@ -29,7 +30,15 @@ export class FunctionsController {
       if (req.method === "GET") input = req.query["data"] ? JSON.parse(String(req.query["data"])) : undefined;
       else input = Buffer.isBuffer(req.body) && req.body.length ? JSON.parse(req.body.toString("utf8")).data : undefined;
     } catch { return res.status(400).json({ error: "Invalid JSON body" }); }
-    const { token, claims } = await claimsFrom(req);
+    const { token, claims, mfaPending } = await claimsFrom(req);
+    if (mfaPending) return res.status(403).json(MFA_REQUIRED);
+    try {
+      if (!claims) await limit([RULES.anonIp, clientIp(req)]);
+      if (id.endsWith(".startDemoSession")) await limit([RULES.demoIp, clientIp(req)]);
+    } catch (e) {
+      if (e instanceof RateLimitError) { res.setHeader("Retry-After", String(e.retryAfterSec)); return res.status(429).json({ error: e.message, code: e.code }); }
+      throw e;
+    }
     const request = toWebRequest(req, Buffer.isBuffer(req.body) ? req.body : null);
     try {
       const result = await als.run({ request, token, claims }, () => runServerFn(meta, input, {}));

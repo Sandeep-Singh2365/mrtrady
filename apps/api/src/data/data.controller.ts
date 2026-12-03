@@ -1,9 +1,10 @@
 import { All, Controller, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { config } from "../config";
-import { tokenFrom } from "../common/request-context";
+import { mfaPending, tokenFrom } from "../common/request-context";
 import { verifyToken } from "../common/jwt";
 import { postgrestFetch } from "../common/postgrest-fetch";
+import { RULES, RateLimitError, clientIp, limit } from "../common/rate-limit";
 
 // Headers PostgREST understands; everything else is dropped.
 const FORWARD_REQ = ["accept", "content-type", "prefer", "range", "range-unit", "accept-profile", "content-profile"];
@@ -21,8 +22,17 @@ export class DataController {
     const token = tokenFrom(req);
     let auth: string | undefined;
     if (token) {
-      if (!(await verifyToken(token))) return res.status(401).json({ code: "PGRST301", message: "JWT expired", hint: "refresh" });
+      const claims = await verifyToken(token);
+      if (!claims) return res.status(401).json({ code: "PGRST301", message: "JWT expired", hint: "refresh" });
+      if (mfaPending(claims)) return res.status(403).json({ code: "mfa_required", message: "Enter your two-step code to continue" });
       auth = `Bearer ${token}`;
+    }
+    if (!auth) {
+      try { await limit([RULES.anonIp, clientIp(req)]); }
+      catch (e) {
+        if (e instanceof RateLimitError) { res.setHeader("Retry-After", String(e.retryAfterSec)); return res.status(429).json({ code: e.code, message: e.message }); }
+        throw e;
+      }
     }
     const sub = req.originalUrl.replace(/^\/api\/data/, "") || "/";
     const headers: Record<string, string> = {};

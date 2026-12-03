@@ -18,11 +18,21 @@ export function tokenFrom(req: ExpressRequest): string | null {
   return (req as any).cookies?.[ACCESS_COOKIE] ?? null;
 }
 
-export async function claimsFrom(req: ExpressRequest) {
+/** True when the user has two-step sign-in on but this session hasn't entered a code yet. */
+export const mfaPending = (claims: Claims | null) => !!claims && claims["mfa"] === true && claims["aal"] !== "aal2";
+
+/**
+ * The caller's verified claims. A session still waiting for its two-step code counts as signed out
+ * (claims null, mfaPending true) everywhere except the auth endpoints, which pass allowPartial.
+ */
+export async function claimsFrom(req: ExpressRequest, opts: { allowPartial?: boolean } = {}) {
   const token = tokenFrom(req);
   const claims = token ? await verifyToken(token) : null;
-  return { token: claims ? token : null, claims };
+  if (!claims) return { token: null, claims: null, mfaPending: false };
+  if (mfaPending(claims) && !opts.allowPartial) return { token: null, claims: null, mfaPending: true };
+  return { token, claims, mfaPending: mfaPending(claims) };
 }
+export const MFA_REQUIRED = { error: "Enter your two-step code to continue", code: "mfa_required" } as const;
 
 /** Builds a Web Request from Express, with the public origin (the app is served behind the Next.js proxy). */
 export function toWebRequest(req: ExpressRequest, body?: Buffer | string | null): Request {
