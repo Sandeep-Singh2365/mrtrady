@@ -24,13 +24,19 @@ export const config = {
   cookieDomain: env("COOKIE_DOMAIN") || undefined,
   autoConfirmEmail: env("AUTH_AUTOCONFIRM", "true") === "true",
   storage: {
-    driver: env("STORAGE_DRIVER", "local") as "local" | "s3",
+    driver: env("FILE_STORAGE_DRIVER", "local") as "local" | "s3" | "vercel-blob",
     localDir: env("STORAGE_LOCAL_DIR", "../../.storage-local")!,
-    s3Endpoint: env("S3_ENDPOINT"),
-    s3Region: env("S3_REGION", "auto")!,
-    s3Bucket: env("S3_BUCKET", "mrtrady")!,
-    s3AccessKeyId: env("S3_ACCESS_KEY_ID"),
-    s3SecretAccessKey: env("S3_SECRET_ACCESS_KEY"),
+    /** Keeps environments apart when they share one store, e.g. "staging/" and "live/". */
+    keyPrefix: env("STORAGE_KEY_PREFIX", "")!,
+    // S3_* (Cloudflare R2, AWS) or the AWS_* names Fly Tigris sets automatically
+    s3Endpoint: env("S3_ENDPOINT") ?? env("AWS_ENDPOINT_URL_S3"),
+    s3Region: env("S3_REGION") ?? env("AWS_REGION", "auto")!,
+    s3Bucket: env("S3_BUCKET") ?? env("BUCKET_NAME", "mrtrady")!,
+    s3AccessKeyId: env("S3_ACCESS_KEY_ID") ?? env("AWS_ACCESS_KEY_ID"),
+    s3SecretAccessKey: env("S3_SECRET_ACCESS_KEY") ?? env("AWS_SECRET_ACCESS_KEY"),
   },
+  /** "interval": in-process every minute (long-running server). "off": only via /api/public/cron/tick (serverless). */
   schedulerEnabled: env("SCHEDULER_ENABLED", "true") === "true",
+  /** Serverless helper: run a scheduler tick (at most once a minute) in the background of normal requests. */
+  tickOnRequest: env("TICK_ON_REQUEST", "false") === "true",
 };

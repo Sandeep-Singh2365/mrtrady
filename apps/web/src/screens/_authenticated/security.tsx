@@ -2,7 +2,8 @@ import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute } from "@/compat/router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Label } from "@/components/ui/label";
 import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ function Security() {
       <div className="mb-4"><SupportAccess /></div>
       <PageHeader title="Security" subtitle="Two-step login: after your password, enter a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…)." />
       <div className="mx-auto max-w-xl space-y-4 p-6">
+        <PasswordCard />
         <div className="space-y-3 rounded-lg border bg-card p-5">
           <h3 className="font-semibold">Two-step login is {verified.length ? <span className="text-success">on</span> : <span className="text-muted-foreground">off</span>}</h3>
           {verified.map((f) => (
@@ -65,5 +67,46 @@ function Security() {
         </div>
       </div>
     </>
+  );
+}
+
+/** Set a new password (also where the "reset your password" email link lands, at #password). */
+function PasswordCard() {
+  const [pw, setPw] = useState("");
+  const [again, setAgain] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [fromLink, setFromLink] = useState(false);
+  const first = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (window.location.hash === "#password") { setFromLink(true); first.current?.focus(); first.current?.scrollIntoView({ block: "center" }); }
+  }, []);
+  const mismatch = again.length > 0 && pw !== again;
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (pw !== again) return;
+    setBusy(true);
+    const { error } = await accountRepo.changePassword(pw);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Password changed. Other devices have been signed out.");
+    setPw(""); setAgain(""); setFromLink(false);
+    if (window.location.hash === "#password") history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+  return (
+    <form id="password" onSubmit={save} className={`space-y-3 rounded-lg border bg-card p-5 ${fromLink ? "ring-2 ring-primary" : ""}`}>
+      <h3 className="font-semibold">{fromLink ? "Set a new password" : "Password"}</h3>
+      {fromLink && <p className="text-sm text-muted-foreground">You're signed in from the reset link. Choose a new password to finish.</p>}
+      <div className="space-y-1.5">
+        <Label htmlFor="new-password">New password</Label>
+        <Input id="new-password" ref={first} type="password" autoComplete="new-password" minLength={8} value={pw} onChange={(e) => setPw(e.target.value)} required />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="new-password-again">Type it again</Label>
+        <Input id="new-password-again" type="password" autoComplete="new-password" minLength={8} value={again} onChange={(e) => setAgain(e.target.value)} required aria-invalid={mismatch} />
+        {mismatch && <p className="text-xs text-destructive">The two passwords don't match.</p>}
+      </div>
+      <p className="text-xs text-muted-foreground">At least 8 characters. Changing it signs you out on your other devices.</p>
+      <Button disabled={busy || pw.length < 8 || pw !== again}>{busy ? "Saving…" : "Change password"}</Button>
+    </form>
   );
 }

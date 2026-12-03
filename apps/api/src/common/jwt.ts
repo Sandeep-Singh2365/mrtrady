@@ -4,10 +4,15 @@ import type { Claims } from "./db";
 
 const key = new TextEncoder().encode(config.jwtSecret);
 
-/** Access token: valid for PostgREST (role + sub) and for our own API. */
-export async function signAccessToken(user: { id: string; email?: string | null }, sessionId: string) {
+/**
+ * Access token: valid for PostgREST (role + sub) and for our own API.
+ * aal: "aal2" once this session passed a two-step code. mfa: true when the user has two-step sign-in turned on,
+ * so an aal1 token with mfa=true is only good for finishing sign-in (see mfaPending()).
+ */
+export async function signAccessToken(user: { id: string; email?: string | null }, sessionId: string, opts: { aal?: "aal1" | "aal2"; mfa?: boolean } = {}) {
   const now = Math.floor(Date.now() / 1000);
-  return new SignJWT({ role: "authenticated", email: user.email ?? undefined, session_id: sessionId, aal: "aal1" })
+  const aal = opts.aal ?? "aal1";
+  return new SignJWT({ role: "authenticated", email: user.email ?? undefined, session_id: sessionId, aal, amr: [{ method: aal === "aal2" ? "totp" : "password", timestamp: now }], mfa: !!opts.mfa })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setSubject(user.id)
     .setAudience("authenticated")

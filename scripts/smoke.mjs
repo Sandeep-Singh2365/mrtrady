@@ -12,6 +12,7 @@ function session() {
   const req = async (path, init = {}) => {
     const headers = new Headers(init.headers);
     headers.set("x-mt-client", "smoke");
+    if (process.env["VERCEL_AUTOMATION_BYPASS_SECRET"]) headers.set("x-vercel-protection-bypass", process.env["VERCEL_AUTOMATION_BYPASS_SECRET"]);
     if (jar.size) headers.set("cookie", [...jar].map(([k, v]) => `${k}=${v}`).join("; "));
     const r = await fetch(base + path, { ...init, headers, redirect: "manual" });
     for (const c of r.headers.getSetCookie?.() ?? []) { const [kv] = c.split(";"); const i = kv.indexOf("="); jar.set(kv.slice(0, i), kv.slice(i + 1)); }
@@ -66,7 +67,7 @@ ok("b cannot sign a's file", signB.status === 404);
 const fnAnon = await session().json("/api/fn/account.deleteMyAccount", "POST", { data: {} });
 ok("server fn requires auth", fnAnon.status === 401, String(fnAnon.status));
 
-const csrf = await fetch(base + "/api/data/rpc/create_organization", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+const csrf = await fetch(base + "/api/data/rpc/create_organization", { method: "POST", headers: { "content-type": "application/json", ...(process.env["VERCEL_AUTOMATION_BYPASS_SECRET"] ? { "x-vercel-protection-bypass": process.env["VERCEL_AUTOMATION_BYPASS_SECRET"] } : {}) }, body: "{}" });
 ok("POST without x-mt-client header is refused (CSRF)", csrf.status === 403, String(csrf.status));
 
 const out = await a.req("/api/auth/logout", { method: "POST" });

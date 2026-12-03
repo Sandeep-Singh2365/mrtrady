@@ -76,7 +76,6 @@ async function authPost(path: string, body: unknown) {
 }
 
 type Factor = { id: string; status: "verified" | "unverified"; friendly_name?: string; factor_type: string; created_at: string };
-const notAvailable = { message: "Two-step sign-in is being moved to the new platform and isn't available yet.", status: 501, name: "AuthApiError" };
 
 const auth = {
   async getUser() {
@@ -142,13 +141,39 @@ const auth = {
     void loadUser().then((u) => cb("INITIAL_SESSION", sessionOf(u)));
     return { data: { subscription: { unsubscribe: () => listeners.delete(cb) } } };
   },
-  // TOTP two-step sign-in: to be re-implemented in the API (see docs/PORTING.md). Reports "no factors" for now.
+  // Two-step sign-in with an authenticator app (TOTP). Same shapes as supabase.auth.mfa.
   mfa: {
-    listFactors: async () => ({ data: { all: [] as Factor[], totp: [] as Factor[], phone: [] as Factor[] }, error: null }),
-    getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: "aal1" as "aal1" | "aal2" | null, nextLevel: "aal1" as "aal1" | "aal2" | null, currentAuthenticationMethods: [] as unknown[] }, error: null }),
-    enroll: async (_o: unknown) => ({ data: null as any, error: notAvailable }),
-    unenroll: async (_o: unknown) => ({ data: null as any, error: notAvailable }),
-    challengeAndVerify: async (_o: unknown) => ({ data: null as any, error: notAvailable }),
+    async listFactors() {
+      const r = await apiFetch("/api/auth/factors");
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return { data: null, error: authError(j, r.status) };
+      const all = (j.factors ?? []) as Factor[];
+      return { data: { all, totp: all.filter((f) => f.factor_type === "totp"), phone: [] as Factor[] }, error: null };
+    },
+    async getAuthenticatorAssuranceLevel() {
+      const r = await apiFetch("/api/auth/aal");
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return { data: { currentLevel: null as "aal1" | "aal2" | null, nextLevel: null as "aal1" | "aal2" | null, currentAuthenticationMethods: [] as unknown[] }, error: authError(j, r.status) };
+      return { data: j as { currentLevel: "aal1" | "aal2" | null; nextLevel: "aal1" | "aal2" | null; currentAuthenticationMethods: unknown[] }, error: null };
+    },
+    async enroll(o: { factorType: "totp"; friendlyName?: string }) {
+      const r = await authPost("/api/auth/factors", { friendly_name: o?.friendlyName });
+      if (!r.ok) return { data: null, error: authError(r.body, r.status) };
+      return { data: r.body as Factor & { type: "totp"; totp: { qr_code: string; secret: string; uri: string } }, error: null };
+    },
+    async unenroll(o: { factorId: string }) {
+      const r = await apiFetch(`/api/auth/factors/${encodeURIComponent(o.factorId)}`, { method: "DELETE" });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return { data: null, error: authError(j, r.status) };
+      current = null;
+      return { data: { id: o.factorId }, error: null };
+    },
+    async challengeAndVerify(o: { factorId: string; code: string }) {
+      const r = await authPost(`/api/auth/factors/${encodeURIComponent(o.factorId)}/verify`, { code: o.code });
+      if (!r.ok) return { data: null, error: authError(r.body, r.status) };
+      emit("SIGNED_IN", r.body.user);
+      return { data: { user: r.body.user as User }, error: null };
+    },
   },
 };
 

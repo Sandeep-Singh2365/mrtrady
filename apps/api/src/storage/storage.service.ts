@@ -1,6 +1,7 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import * as blob from "@vercel/blob";
 import { config } from "../config";
 import { withClaims, type Claims } from "../common/db";
 import { signPayload, verifyPayload } from "../common/jwt";
@@ -8,37 +9,55 @@ import { signPayload, verifyPayload } from "../common/jwt";
 /**
  * File storage with the SAME access rules as before: every operation first runs against storage.objects
  * as the caller's role, so the original RLS policies (storage_path_allowed, branding office-only, ...) decide.
- * Bytes live on local disk (dev) or any S3-compatible store (Cloudflare R2 / AWS S3) in staging/live.
+ * Bytes live in a switchable backend (FILE_STORAGE_DRIVER):
+ *   local       — ./.storage-local on disk (development)
+ *   s3          — any S3-compatible store: Cloudflare R2, Fly Tigris, AWS S3 (S3_* or AWS_* variables)
+ *   vercel-blob — Vercel Blob, private store (BLOB_READ_WRITE_TOKEN)
  */
-const s3 = config.storage.driver === "s3"
-  ? new S3Client({
-      region: config.storage.s3Region,
-      endpoint: config.storage.s3Endpoint,
-      credentials: config.storage.s3AccessKeyId ? { accessKeyId: config.storage.s3AccessKeyId, secretAccessKey: config.storage.s3SecretAccessKey! } : undefined,
-      forcePathStyle: true,
-    })
-  : null;
-const localRoot = resolve(process.cwd(), config.storage.localDir);
-const keyOf = (bucket: string, path: string) => `${bucket}/${path.replace(/^\/+/, "")}`;
+type Driver = { put(key: string, body: Buffer, type: string): Promise<void>; get(key: string): Promise<Buffer>; del(key: string): Promise<void> };
+
+function s3Driver(): Driver {
+  const c = config.storage;
+  const client = new S3Client({
+    region: c.s3Region,
+    endpoint: c.s3Endpoint,
+    credentials: c.s3AccessKeyId ? { accessKeyId: c.s3AccessKeyId, secretAccessKey: c.s3SecretAccessKey! } : undefined,
+    forcePathStyle: true,
+  });
+  return {
+    put: async (Key, Body, ContentType) => { await client.send(new PutObjectCommand({ Bucket: c.s3Bucket, Key, Body, ContentType })); },
+    get: async (Key) => Buffer.from(await (await client.send(new GetObjectCommand({ Bucket: c.s3Bucket, Key }))).Body!.transformToByteArray()),
+    del: async (Key) => { await client.send(new DeleteObjectCommand({ Bucket: c.s3Bucket, Key })); },
+  };
+}
+
+function blobDriver(): Driver {
+  return {
+    put: async (key, body, contentType) => { await blob.put(key, body, { access: "private", contentType, addRandomSuffix: false, allowOverwrite: true }); },
+    get: async (key) => {
+      const r = await blob.get(key, { access: "private" });
+      if (!r || r.statusCode !== 200 || !r.stream) throw new StorageError("Object not found", 404);
+      return Buffer.from(await new Response(r.stream).arrayBuffer());
+    },
+    del: async (key) => { await blob.del(key).catch(() => undefined); },
+  };
+}
+
+function localDriver(): Driver {
+  const rootDir = resolve(process.cwd(), config.storage.localDir);
+  return {
+    put: async (key, body) => { const f = join(rootDir, key); await mkdir(dirname(f), { recursive: true }); await writeFile(f, body); },
+    get: (key) => readFile(join(rootDir, key)),
+    del: async (key) => { await rm(join(rootDir, key), { force: true }); },
+  };
+}
+
+const driver: Driver = config.storage.driver === "s3" ? s3Driver() : config.storage.driver === "vercel-blob" ? blobDriver() : localDriver();
+const keyOf = (bucket: string, path: string) => `${config.storage.keyPrefix}${bucket}/${path.replace(/^\/+/, "")}`;
 const safe = (p: string) => { if (p.includes("..")) throw new StorageError("Invalid path", 400); return p; };
 
 export class StorageError extends Error { constructor(msg: string, public status = 400) { super(msg); } }
 
-async function putBytes(key: string, body: Buffer, contentType: string) {
-  if (s3) await s3.send(new PutObjectCommand({ Bucket: config.storage.s3Bucket, Key: key, Body: body, ContentType: contentType }));
-  else { const f = join(localRoot, key); await mkdir(dirname(f), { recursive: true }); await writeFile(f, body); }
-}
-async function getBytes(key: string): Promise<Buffer> {
-  if (s3) {
-    const r = await s3.send(new GetObjectCommand({ Bucket: config.storage.s3Bucket, Key: key }));
-    return Buffer.from(await r.Body!.transformToByteArray());
-  }
-  return readFile(join(localRoot, key));
-}
-async function delBytes(key: string) {
-  if (s3) await s3.send(new DeleteObjectCommand({ Bucket: config.storage.s3Bucket, Key: key }));
-  else await rm(join(localRoot, key), { force: true });
-}
 
 export const storage = {
   async upload(claims: Claims, bucket: string, path: string, body: Buffer, contentType = "application/octet-stream", upsert = false) {
@@ -60,7 +79,7 @@ export const storage = {
         if (e.code === "42501") throw new StorageError("new row violates row-level security policy", 403);
         throw e;
       }
-      await putBytes(keyOf(bucket, path), body, contentType);   // inside the tx: no row without bytes
+      await driver.put(keyOf(bucket, path), body, contentType);   // inside the tx: no row without bytes
     });
     return { path, fullPath: keyOf(bucket, path), id: path };
   },
@@ -71,14 +90,14 @@ export const storage = {
 
   async download(claims: Claims, bucket: string, path: string) {
     if (!(await this.canRead(claims, bucket, path)) && !(await isPublic(bucket))) throw new StorageError("Object not found", 404);
-    return getBytes(keyOf(bucket, safe(path)));
+    return driver.get(keyOf(bucket, safe(path)));
   },
 
   async remove(claims: Claims, bucket: string, paths: string[]) {
     const removed: string[] = [];
     await withClaims(claims, async (c) => {
       const r = await c.query(`delete from storage.objects where bucket_id=$1 and name = any($2) returning name`, [bucket, paths]);
-      for (const row of r.rows) { await delBytes(keyOf(bucket, row.name)); removed.push(row.name); }
+      for (const row of r.rows) { await driver.del(keyOf(bucket, row.name)); removed.push(row.name); }
     });
     return removed.map((name) => ({ name }));
   },
@@ -92,12 +111,12 @@ export const storage = {
   async readSigned(token: string) {
     const p = await verifyPayload<{ b: string; p: string }>(token);
     if (!p) throw new StorageError("Link expired", 403);
-    return { bucket: p.b, path: p.p, bytes: await getBytes(keyOf(p.b, p.p)) };
+    return { bucket: p.b, path: p.p, bytes: await driver.get(keyOf(p.b, p.p)) };
   },
 
   async readPublic(bucket: string, path: string) {
     if (!(await isPublic(bucket))) throw new StorageError("Object not found", 404);
-    return getBytes(keyOf(bucket, safe(path)));
+    return driver.get(keyOf(bucket, safe(path)));
   },
 };
 

@@ -10,7 +10,7 @@
     "dev": "concurrently -n api,web -c blue,green \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
     "build": "npm run build -w apps/api && npm run build -w apps/web",
     "typecheck": "npm run typecheck -w apps/api && npm run typecheck -w apps/web",
-    "test": "npm run test -w apps/web",
+    "test": "npm run test -w apps/api && npm run test -w apps/web",
     "db:migrate": "node db/migrate.mjs",
     "db:status": "node db/migrate.mjs --status",
     "db:up": "docker compose up -d db postgrest",

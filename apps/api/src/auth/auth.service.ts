@@ -3,11 +3,19 @@ import bcrypt from "bcryptjs";
 import { config } from "../config";
 import { pool, sql } from "../common/db";
 import { signAccessToken } from "../common/jwt";
+import { currentStep, newSecret, otpauthUri, verifyCode } from "./totp";
+import QRCode from "qrcode";
 
 export class AuthError extends Error { constructor(msg: string, public status = 400, public code = "auth_error") { super(msg); } }
 
 const hash = (t: string) => createHash("sha256").update(t).digest("hex");
 const norm = (e: string) => e.trim().toLowerCase();
+
+export type Aal = "aal1" | "aal2";
+export type Factor = { id: string; friendly_name: string | null; factor_type: "totp"; status: "verified" | "unverified"; created_at: string; updated_at: string };
+const toFactor = (r: any): Factor => ({ id: r.id, friendly_name: r.friendly_name, factor_type: "totp", status: r.status, created_at: r.created_at, updated_at: r.updated_at });
+/** Minimum for new passwords. Existing (imported) passwords of any length still sign in. */
+export const MIN_PASSWORD = 8;
 
 export type AuthUser = {
   id: string; email: string | null; email_confirmed_at: string | null; created_at: string; last_sign_in_at: string | null;
@@ -31,7 +39,7 @@ export const authService = {
   async createUser(input: { email: string; password?: string; email_confirm?: boolean; user_metadata?: Record<string, unknown> }) {
     const email = norm(input.email);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new AuthError("Invalid email address", 400, "email_address_invalid");
-    if (input.password != null && input.password.length < 8) throw new AuthError("Password should be at least 8 characters", 422, "weak_password");
+    if (input.password != null && input.password.length < MIN_PASSWORD) throw new AuthError(`Password should be at least ${MIN_PASSWORD} characters`, 422, "weak_password");
     const exists = await sql(`select 1 from auth.users where lower(email)=$1`, [email]);
     if (exists.rowCount) throw new AuthError("User already registered", 422, "user_already_exists");
     const pw = input.password ? await bcrypt.hash(input.password, 10) : null;
@@ -65,15 +73,19 @@ export const authService = {
     return toUser(u);
   },
 
-  async createSession(user: AuthUser, meta: { ua?: string; ip?: string }) {
+  async hasVerifiedFactor(userId: string) {
+    return !!(await sql(`select 1 from auth.mfa_factors where user_id=$1 and status='verified' limit 1`, [userId])).rowCount;
+  },
+
+  async createSession(user: AuthUser, meta: { ua?: string; ip?: string }, aal: Aal = "aal1", opts: { touchSignIn?: boolean } = {}) {
     const refresh = randomBytes(32).toString("hex");
     const r = await sql(
-      `insert into auth.refresh_tokens (token_hash, user_id, expires_at, user_agent, ip) values ($1,$2, now() + ($3 || ' days')::interval, $4, $5) returning id`,
-      [hash(refresh), user.id, String(config.refreshTtlDays), meta.ua ?? null, meta.ip ?? null],
+      `insert into auth.refresh_tokens (token_hash, user_id, expires_at, user_agent, ip, aal) values ($1,$2, now() + ($3 || ' days')::interval, $4, $5, $6) returning id`,
+      [hash(refresh), user.id, String(config.refreshTtlDays), meta.ua ?? null, meta.ip ?? null, aal],
     );
-    await sql(`update auth.users set last_sign_in_at = now() where id=$1`, [user.id]);
-    const access = await signAccessToken(user, String(r.rows[0].id));
-    return { access_token: access, refresh_token: refresh, expires_in: config.accessTtlSec, token_type: "bearer", user };
+    if (opts.touchSignIn !== false) await sql(`update auth.users set last_sign_in_at = now() where id=$1`, [user.id]);
+    const access = await signAccessToken(user, String(r.rows[0].id), { aal, mfa: await this.hasVerifiedFactor(user.id) });
+    return { access_token: access, refresh_token: refresh, expires_in: config.accessTtlSec, token_type: "bearer", user, session_id: String(r.rows[0].id), aal };
   },
 
   /** Rotates the refresh token (old one is revoked; reuse of a revoked token revokes the whole family). */
@@ -81,16 +93,75 @@ export const authService = {
     const r = await sql(`select * from auth.refresh_tokens where token_hash=$1`, [hash(token)]);
     const row = r.rows[0];
     if (!row) throw new AuthError("Invalid refresh token", 401, "refresh_token_not_found");
-    if (row.revoked_at) {
-      await sql(`update auth.refresh_tokens set revoked_at = now() where user_id=$1 and revoked_at is null`, [row.user_id]);
-      throw new AuthError("Refresh token already used", 401, "refresh_token_already_used");
-    }
     if (new Date(row.expires_at) < new Date()) throw new AuthError("Session expired", 401, "session_expired");
-    await sql(`update auth.refresh_tokens set revoked_at = now() where id=$1`, [row.id]);
+    if (!row.revoked_at) {
+      const claimed = await sql(`update auth.refresh_tokens set revoked_at = now(), replaced_at = now() where id=$1 and revoked_at is null`, [row.id]);
+      if (claimed.rowCount) return this.renew(row, meta);
+    }
+    // Already swapped moments ago (two tabs refreshing at once): allow it, like Supabase's reuse interval.
+    const st = (await sql(`select replaced_at is not null as swapped, replaced_at > now() - interval '15 seconds' as fresh from auth.refresh_tokens where id=$1`, [row.id])).rows[0];
+    if (st?.fresh) return this.renew(row, meta);
+    // Signed out (logout, password change): just refuse.
+    if (!st?.swapped) throw new AuthError("Session ended", 401, "session_not_found");
+    // A token that was swapped long ago is being reused: treat the session as stolen and sign it out everywhere.
+    await sql(`update auth.refresh_tokens set revoked_at = now() where user_id=$1 and revoked_at is null`, [row.user_id]);
+    throw new AuthError("Refresh token already used", 401, "refresh_token_already_used");
+  },
+
+  async renew(row: any, meta: { ua?: string; ip?: string }) {
     const user = await this.getUser(row.user_id);
     if (!user) throw new AuthError("User not found", 401, "user_not_found");
-    return this.createSession(user, meta);
+    return this.createSession(user, meta, (row.aal as Aal) ?? "aal1", { touchSignIn: false });
   },
+
+  /** Signs the other devices out (keeps the session with id `keepSessionId`). */
+  async revokeOtherSessions(userId: string, keepSessionId?: string) {
+    await sql(`update auth.refresh_tokens set revoked_at = now() where user_id=$1 and revoked_at is null and ($2::bigint is null or id <> $2::bigint)`, [userId, keepSessionId ?? null]);
+  },
+
+  /** Re-issues tokens for an existing session at a new assurance level (after a two-step code, or after factors changed). */
+  async upgradeSession(user: AuthUser, sessionId: string | undefined, aal: Aal, meta: { ua?: string; ip?: string }) {
+    if (sessionId) await sql(`update auth.refresh_tokens set revoked_at = now(), replaced_at = now() where id=$1::bigint and user_id=$2 and revoked_at is null`, [sessionId, user.id]);
+    return this.createSession(user, meta, aal, { touchSignIn: false });
+  },
+
+  // ---------- two-step sign-in (TOTP) ----------
+  async listFactors(userId: string) {
+    return (await sql(`select * from auth.mfa_factors where user_id=$1 order by created_at`, [userId])).rows.map(toFactor);
+  },
+
+  async enrollFactor(user: AuthUser, friendlyName?: string) {
+    const count = (await sql(`select count(*)::int n from auth.mfa_factors where user_id=$1`, [user.id])).rows[0].n as number;
+    if (count >= 10) throw new AuthError("Too many authenticators. Remove one first.", 422, "too_many_enrolled_mfa_factors");
+    const secret = newSecret();
+    const r = await sql(`insert into auth.mfa_factors (user_id, friendly_name, secret) values ($1,$2,$3) returning *`, [user.id, friendlyName ?? null, secret]);
+    const uri = otpauthUri(secret, user.email ?? user.id);
+    const qr_code = await QRCode.toDataURL(uri, { margin: 1, width: 240 });
+    return { ...toFactor(r.rows[0]), type: "totp" as const, totp: { qr_code, secret, uri } };
+  },
+
+  /** Checks a code for one of the user's factors; marks it verified. Returns true on success. */
+  async verifyFactor(userId: string, factorId: string, code: string) {
+    const f = (await sql(`select * from auth.mfa_factors where id=$1 and user_id=$2`, [factorId, userId])).rows[0];
+    if (!f) throw new AuthError("Authenticator not found", 404, "mfa_factor_not_found");
+    const step = verifyCode(f.secret, code, f.last_used_step == null ? null : Number(f.last_used_step));
+    if (step == null) throw new AuthError("Invalid TOTP code entered", 422, "mfa_verification_failed");
+    // Conditional update: two requests racing with the same code can't both pass.
+    const ok = await sql(
+      `update auth.mfa_factors set status='verified', last_used_step=$3, updated_at=now() where id=$1 and user_id=$2 and (last_used_step is null or last_used_step < $3)`,
+      [factorId, userId, step],
+    );
+    if (!ok.rowCount) throw new AuthError("Invalid TOTP code entered", 422, "mfa_verification_failed");
+    return toFactor({ ...f, status: "verified" });
+  },
+
+  async unenrollFactor(userId: string, factorId: string) {
+    const r = await sql(`delete from auth.mfa_factors where id=$1 and user_id=$2 returning id`, [factorId, userId]);
+    if (!r.rowCount) throw new AuthError("Authenticator not found", 404, "mfa_factor_not_found");
+    return { id: factorId };
+  },
+
+  stepNow: () => currentStep(),
 
   async revoke(token: string) {
     await sql(`update auth.refresh_tokens set revoked_at = now() where token_hash=$1 and revoked_at is null`, [hash(token)]);
@@ -98,7 +169,7 @@ export const authService = {
 
   async updateUser(id: string, patch: { email?: string; password?: string; data?: Record<string, unknown>; ban_duration?: string; email_confirm?: boolean }) {
     if (patch.password != null) {
-      if (patch.password.length < 8) throw new AuthError("Password should be at least 8 characters", 422, "weak_password");
+      if (patch.password.length < MIN_PASSWORD) throw new AuthError(`Password should be at least ${MIN_PASSWORD} characters`, 422, "weak_password");
       await sql(`update auth.users set encrypted_password=$2, updated_at=now() where id=$1`, [id, await bcrypt.hash(patch.password, 10)]);
     }
     if (patch.email) await sql(`update auth.users set email=$2, updated_at=now() where id=$1`, [id, norm(patch.email)]);
