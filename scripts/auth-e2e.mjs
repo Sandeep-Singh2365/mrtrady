@@ -1,7 +1,9 @@
 // Usage (repo root, API running):  node scripts/auth-e2e.mjs http://localhost:4000
 // End-to-end: signup, login, two-step enroll/verify/gate/unenroll, password change, recovery, rate limits.
 import { createHmac } from "node:crypto";
-const B = process.argv[2] ?? "http://localhost:4901";
+const B = process.argv[2] ?? "http://localhost:4000";
+// Protected Vercel previews: set VERCEL_AUTOMATION_BYPASS_SECRET to pass deployment protection.
+const BYPASS = process.env["VERCEL_AUTOMATION_BYPASS_SECRET"] ? { "x-vercel-protection-bypass": process.env["VERCEL_AUTOMATION_BYPASS_SECRET"] } : {};
 const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const b32 = (s) => { let bits = 0, v = 0; const o = []; for (const c of s) { v = (v << 5) | A.indexOf(c); bits += 5; if (bits >= 8) { o.push((v >>> (bits - 8)) & 255); bits -= 8; } } return Buffer.from(o); };
 const totp = (secret, offset = 0) => { const m = Buffer.alloc(8); m.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000) + offset)); const h = createHmac("sha1", b32(secret)).update(m).digest(); const o = h[19] & 15; return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6).padStart(6, "0"); };
@@ -9,7 +11,7 @@ let pass = 0, failN = 0;
 const ok = (c, m) => { if (c) { pass++; console.log("  ok  ", m); } else { failN++; console.log("  FAIL", m); } };
 class Jar { c = {}; set(res) { for (const v of res.headers.getSetCookie?.() ?? []) { const [kv] = v.split(";"); const [k, ...r] = kv.split("="); const val = r.join("="); if (!val || /Expires=Thu, 01 Jan 1970/i.test(v)) delete this.c[k]; else this.c[k] = val; } } get h() { return Object.entries(this.c).map(([k, v]) => `${k}=${v}`).join("; "); } }
 async function call(jar, method, path, body, ip = "10.0.0.1") {
-  const r = await fetch(B + path, { method, headers: { "content-type": "application/json", "x-mt-client": "web", "x-real-ip": ip, cookie: jar?.h ?? "" }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch(B + path, { method, headers: { ...BYPASS, "content-type": "application/json", "x-mt-client": "web", "x-real-ip": ip, cookie: jar?.h ?? "" }, body: body ? JSON.stringify(body) : undefined });
   jar?.set(r);
   return { s: r.status, j: await r.json().catch(() => ({})), r };
 }
