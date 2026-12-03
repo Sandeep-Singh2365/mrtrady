@@ -11,7 +11,7 @@ primary_region = "syd"
   PORT = "8080"
   SCHEDULER_ENABLED = "true"
   AUTH_AUTOCONFIRM = "false"
-  STORAGE_DRIVER = "s3"
+  FILE_STORAGE_DRIVER = "s3"
 
 [http_service]
   internal_port = 8080
