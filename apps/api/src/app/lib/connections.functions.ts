@@ -68,7 +68,7 @@ export const sendToTerminal = createServerFn({ method: "POST" })
     const { data: inv } = await context.supabase.from("invoices").select("id,org_id,invoice_no,status,tax_rate,discount,invoice_lines(qty,unit_price),payments(amount),credit_notes(amount)").eq("id", data.invoiceId).maybeSingle();
     if (!inv) throw new Error("Invoice not found");
     if (inv.status === "void") throw new Error("This invoice is void");
-    const { invoiceBalance, terminalChargeError } = await import("./accounting");
+    const { invoiceBalance, terminalChargeError } = await import("@mrtrady/domain/accounting");
     const { balance } = invoiceBalance(inv.invoice_lines ?? [], inv.tax_rate, inv.payments ?? [], inv.credit_notes ?? [], inv.discount ?? 0);
     const bad = terminalChargeError(data.amount, balance);
     if (bad) throw new Error(bad);
@@ -90,7 +90,7 @@ async function payableInvoice(sb: any, invoiceId: string, amount: number) {
   const { data: inv } = await sb.from("invoices").select("id,org_id,invoice_no,status,client_id,tax_rate,discount,invoice_lines(qty,unit_price),payments(amount),credit_notes(amount)").eq("id", invoiceId).maybeSingle();
   if (!inv) throw new Error("Invoice not found");
   if (inv.status === "void") throw new Error("This invoice is void");
-  const { invoiceBalance, terminalChargeError } = await import("./accounting");
+  const { invoiceBalance, terminalChargeError } = await import("@mrtrady/domain/accounting");
   const { balance } = invoiceBalance(inv.invoice_lines ?? [], inv.tax_rate, inv.payments ?? [], inv.credit_notes ?? [], inv.discount ?? 0);
   const bad = terminalChargeError(amount, balance);
   if (bad) throw new Error(bad);
