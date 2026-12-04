@@ -1,6 +1,6 @@
 import { coreRepo } from "@/lib/repos/core";
 import { createFileRoute, Link } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { format, startOfMonth, subMonths } from "date-fns";
 import { PageHeader } from "@/components/AppShell";
 import { Card, Table } from "@/components/Kit";

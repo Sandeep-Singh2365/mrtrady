@@ -1,6 +1,6 @@
 import { CustomFields, CustomFieldsPrint } from "@/components/CustomFields";
 import { createFileRoute, Link, useNavigate } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
 import { useDocumentContext, useQuoteDetail } from "@/components/containers/documentDetail";

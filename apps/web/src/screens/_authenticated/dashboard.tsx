@@ -1,7 +1,7 @@
 import { coreRepo } from "@/lib/repos/core";
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute, Link, Navigate } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { addDays, format, isToday, startOfDay } from "date-fns";
 import { PageHeader, StatusPill } from "@/components/AppShell";
 import { JOB_SELECT, useSettings } from "@/lib/data";

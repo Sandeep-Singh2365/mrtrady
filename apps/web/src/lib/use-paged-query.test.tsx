@@ -1,6 +1,6 @@
 import { keys } from "@/lib/queryKeys";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@/lib/query";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { usePagedQuery } from "./use-paged-query";

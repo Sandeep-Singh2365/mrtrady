@@ -2,7 +2,7 @@ import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
 import { ClientPicker } from "@/components/ClientPicker";
 import { createFileRoute, useNavigate } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { toast } from "@/lib/toast";
 import { setupRepo } from "@/lib/repos/settingsAdmin";
 import { rows } from "@/lib/repos/rows";

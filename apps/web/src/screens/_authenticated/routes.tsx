@@ -1,7 +1,7 @@
 import { scheduleRepo } from "@/lib/repos/schedule";
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute, Link, ClientOnly } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { format, startOfDay, endOfDay } from "date-fns";
 import { GripVertical, MapPin, Navigation } from "lucide-react";

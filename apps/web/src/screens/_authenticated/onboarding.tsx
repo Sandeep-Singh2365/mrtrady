@@ -1,6 +1,6 @@
 import { coreRepo } from "@/lib/repos/core";
 import { createFileRoute, useNavigate } from "@/compat/router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@/lib/query";
 import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
 import { useMe } from "@/lib/auth";

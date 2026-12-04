@@ -2,7 +2,7 @@ import { rows } from "@/lib/repos/rows";
 import { businessRepo } from "@/lib/repos/business";
 import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@/lib/query";
 import { createFileRoute } from "@/compat/router";
 import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";

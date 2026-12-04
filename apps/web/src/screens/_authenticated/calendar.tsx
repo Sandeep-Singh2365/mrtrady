@@ -2,7 +2,7 @@ import { scheduleRepo } from "@/lib/repos/schedule";
 import { keys } from "@/lib/queryKeys";
 import { rescheduleJob } from "@/lib/schedule";
 import { createFileRoute, Link } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { addDays, format, startOfDay } from "date-fns";
 import { toast } from "@/lib/toast";

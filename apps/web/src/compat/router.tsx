@@ -5,7 +5,7 @@
 import NextLink from "next/link";
 import { useParams as useNextParams, usePathname, useRouter as useNextRouter, useSearchParams } from "next/navigation";
 import { createContext, forwardRef, useContext, useEffect, useMemo, useState, type AnchorHTMLAttributes, type ReactNode } from "react";
-import { queryClient } from "./query-client";
+import { queryClient } from "@/lib/query/app-client";
 
 type SearchObj = Record<string, unknown>;
 type SearchArg = SearchObj | true | ((prev: SearchObj) => SearchObj) | undefined;

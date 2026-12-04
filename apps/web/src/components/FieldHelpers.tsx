@@ -1,7 +1,7 @@
 import { keys } from "@/lib/queryKeys";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { startOfDay, endOfDay } from "date-fns";
 import { toast } from "@/lib/toast";
 import { CloudOff, RefreshCw } from "lucide-react";

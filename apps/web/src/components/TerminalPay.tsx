@@ -1,6 +1,6 @@
 import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { useServerFn } from "@/compat/server-fn";
 import { toast } from "@/lib/toast";
 import { CreditCard } from "lucide-react";

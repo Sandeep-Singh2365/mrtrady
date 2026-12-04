@@ -1,5 +1,5 @@
 import { keys } from "@/lib/queryKeys";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { normalizeTags } from "@mrtrady/domain/phase5b";

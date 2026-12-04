@@ -3,7 +3,7 @@ import { DocEditor } from "@/components/DocEditor";
 import type { DocBusiness } from "@/lib/docLayout";
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute, Link } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { format } from "date-fns";
 import { getPortal } from "@/lib/public.functions";
 import { calcTotals, money, STATUS_LABEL, type JobStatus } from "@mrtrady/domain/money";

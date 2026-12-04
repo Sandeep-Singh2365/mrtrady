@@ -1,7 +1,7 @@
 import { keys } from "@/lib/queryKeys";
 import { fieldPlusRepo } from "@/lib/repos/fieldPlus";
 import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { ArrowDown, ArrowUp } from "lucide-react";

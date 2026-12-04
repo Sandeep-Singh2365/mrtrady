@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { Camera, ClipboardList, FileText, Mic, MessageSquare, Package, Phone, Receipt, StickyNote, Clock, AtSign, Activity, PenLine, ShieldCheck, DollarSign, CloudSun } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { fieldPlusRepo, type DiaryItem } from "@/lib/repos/fieldPlus";

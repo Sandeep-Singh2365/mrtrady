@@ -7,7 +7,7 @@ import { ContactActions } from "@/components/ContactActions";
 import { CopyButton } from "@/components/FieldBar";
 import { BillToPicker } from "@/components/BillToPicker";
 import { createFileRoute, Link } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";

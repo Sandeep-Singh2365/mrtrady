@@ -6,7 +6,7 @@ import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
 import { readPage, searchTerm } from "@mrtrady/domain/paging";
 import { createFileRoute } from "@/compat/router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import type { TablesUpdate } from "@mrtrady/domain/database.types";

@@ -1,5 +1,5 @@
 import { keys } from "@/lib/queryKeys";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
 import { useMe } from "@/lib/auth";

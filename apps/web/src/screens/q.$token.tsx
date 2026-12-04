@@ -1,6 +1,6 @@
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";

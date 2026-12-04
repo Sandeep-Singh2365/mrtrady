@@ -2,7 +2,7 @@ import { backOfficeRepo } from "@/lib/repos/backOffice";
 import { keys } from "@/lib/queryKeys";
 import { useStaff } from "@/lib/data";
 import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format, startOfWeek, addDays } from "date-fns";
 import { toast } from "@/lib/toast";

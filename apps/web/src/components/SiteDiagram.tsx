@@ -1,5 +1,5 @@
 import { keys } from "@/lib/queryKeys";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useRef, useState } from "react";
 import { toast } from "@/lib/toast";
 import { diagramsRepo } from "@/lib/repos/diagrams";

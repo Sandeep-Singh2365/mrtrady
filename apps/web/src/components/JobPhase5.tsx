@@ -1,7 +1,7 @@
 import { keys } from "@/lib/queryKeys";
 import { orgPath } from "@/lib/data";
 import { useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useServerFn } from "@/compat/server-fn";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";

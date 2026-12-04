@@ -1,5 +1,5 @@
 import { keys } from "@/lib/queryKeys";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { supabase } from "@/integrations/supabase/client";
 
 export function unwrap<R extends { data: unknown; error: { message: string } | null }>(

@@ -1,5 +1,5 @@
 /** Domain hooks for the quote and invoice detail screens: data, refresh and field saves. */
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { keys } from "@/lib/queryKeys";
 import { unwrap } from "@/lib/data";
 import { documentDetailRepo } from "@/lib/repos/settingsAdmin";

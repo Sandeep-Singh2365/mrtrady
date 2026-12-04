@@ -2,7 +2,7 @@ import { SendButton } from "@/components/SendDocument";
 import { backOfficeRepo } from "@/lib/repos/backOffice";
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute } from "@/compat/router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@/lib/query";
 import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";
 import { DataExport } from "@/components/DataExport";

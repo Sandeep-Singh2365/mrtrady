@@ -1,8 +1,8 @@
 "use client";
 // Same behaviour as the original RootComponent: query cache, auth-change refresh, toasts, "Powered by" on customer pages.
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@/lib/query";
 import { useEffect, type ReactNode } from "react";
-import { queryClient } from "@/compat/query-client";
+import { queryClient } from "@/lib/query/app-client";
 import { usePathname } from "next/navigation";
 import { useRouter } from "@/compat/router";
 import { supabase } from "@/integrations/supabase/client";

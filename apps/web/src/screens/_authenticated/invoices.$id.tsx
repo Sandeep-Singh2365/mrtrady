@@ -2,7 +2,7 @@ import { keys } from "@/lib/queryKeys";
 import { workflows } from "@/lib/repos/workflows";
 import { CustomFields, CustomFieldsPrint } from "@/components/CustomFields";
 import { createFileRoute, Link } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { documentDetailRepo } from "@/lib/repos/settingsAdmin";
 import { useDocumentContext, useInvoiceDetail } from "@/components/containers/documentDetail";
 import { rows } from "@/lib/repos/rows";

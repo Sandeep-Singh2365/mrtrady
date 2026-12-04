@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
 import { MessageCircle } from "lucide-react";
 import { quoteThreadRepo } from "@/lib/repos/quoteThread";

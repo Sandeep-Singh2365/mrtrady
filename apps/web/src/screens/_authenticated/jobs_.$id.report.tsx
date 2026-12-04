@@ -1,7 +1,7 @@
 import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { format } from "date-fns";
 import { Printer } from "lucide-react";
 import { JOB_SELECT, signedUrl, unwrap, useSettings } from "@/lib/data";

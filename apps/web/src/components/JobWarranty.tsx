@@ -1,6 +1,6 @@
 import { keys } from "@/lib/queryKeys";
 import { Link, useNavigate } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { addMonths, format } from "date-fns";
 import { toast } from "@/lib/toast";
 import { jobDetailRepo } from "@/lib/repos/fieldWork";

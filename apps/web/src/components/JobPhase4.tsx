@@ -1,7 +1,7 @@
 import { keys } from "@/lib/queryKeys";
 import { orgPath } from "@/lib/data";
 import { TagPicker } from "@/components/Tags";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useNavigate } from "@/compat/router";
 import { useRef, useState } from "react";
 import { toast } from "@/lib/toast";

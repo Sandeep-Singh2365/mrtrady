@@ -1,7 +1,7 @@
 import { financeRepo } from "@/lib/repos/finance";
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute, Link } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { useState } from "react";
 import { Download, Star } from "lucide-react";
 import { PageHeader } from "@/components/AppShell";

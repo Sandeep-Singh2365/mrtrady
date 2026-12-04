@@ -4,7 +4,7 @@ import { SavedFilters } from "@/components/SavedFilters";
 import { Pager } from "@/components/Pager";
 import { ContactActions } from "@/components/ContactActions";
 import { createFileRoute, Link, useNavigate } from "@/compat/router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@/lib/query";
 import { useState, useEffect } from "react";
 import { useDraft } from "@/lib/useDraft";
 import { AddressInput } from "@/components/AddressInput";

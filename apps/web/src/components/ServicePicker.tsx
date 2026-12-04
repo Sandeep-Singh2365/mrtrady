@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { Plus, Star } from "lucide-react";
 import { itemsRepo, type PriceItem } from "@/lib/repos/items";
 import { keys } from "@/lib/queryKeys";

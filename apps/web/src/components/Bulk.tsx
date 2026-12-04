@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/Modal";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/lib/toast";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@/lib/query";
 import { keys } from "@/lib/queryKeys";
 import { workflows } from "@/lib/repos/workflows";
 import { rescheduleJob } from "@/lib/schedule";

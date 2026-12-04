@@ -1,5 +1,5 @@
 import { keys } from "@/lib/queryKeys";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { divisionsRepo } from "@/lib/repos/divisions";
 
 export const useDivisions = () => useQuery({ queryKey: [keys.divisions], queryFn: divisionsRepo.active });

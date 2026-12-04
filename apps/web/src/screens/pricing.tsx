@@ -1,6 +1,6 @@
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute, Link } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { useState } from "react";
 import { publicPlansRepo } from "@/lib/repos/plans";
 import { CTA, Hero, MarketingLayout, meta } from "@/components/Marketing";

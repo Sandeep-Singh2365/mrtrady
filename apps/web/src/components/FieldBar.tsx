@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useNavigate } from "@/compat/router";
 import { useServerFn } from "@/compat/server-fn";
 import { CheckCircle2, Copy, MessageSquare, Navigation, Phone, Route as RouteIcon } from "lucide-react";

@@ -4,7 +4,7 @@ import { DivisionPicker } from "@/components/DivisionPicker";
 import { PdfForms } from "@/components/PdfForms";
 import { orgPath } from "@/lib/data";
 import { createFileRoute, Link, useNavigate } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format, formatDistanceStrict } from "date-fns";
 import { toast } from "@/lib/toast";

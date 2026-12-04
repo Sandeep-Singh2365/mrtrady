@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useServerFn } from "@/compat/server-fn";
 import { getChannelStatus, sendOutbox } from "@/lib/messaging.functions";
 import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";

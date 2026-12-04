@@ -1,7 +1,7 @@
 import { listsRepo } from "@/lib/repos/lists";
 import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { createFileRoute, Link } from "@/compat/router";
 import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";

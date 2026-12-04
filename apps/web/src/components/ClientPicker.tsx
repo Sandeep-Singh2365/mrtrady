@@ -2,7 +2,7 @@ import { AddressInput } from "@/components/AddressInput";
 import { useInDialog } from "@/lib/inDialog";
 import { useEffect, useId, useState } from "react";
 import type React from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { toast } from "@/lib/toast";
 import { clientsRepo, type ClientOption } from "@/lib/repos/clients";
 import { jobsRepo } from "@/lib/repos/jobs";

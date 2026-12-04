@@ -1,7 +1,7 @@
 import { coreRepo } from "@/lib/repos/core";
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute, Link, useNavigate } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { useMemo, useState } from "react";
 import { toast } from "@/lib/toast";
 import { CheckCircle2, Circle } from "lucide-react";

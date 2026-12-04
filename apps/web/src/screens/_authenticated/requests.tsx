@@ -1,6 +1,6 @@
 import { listsRepo } from "@/lib/repos/lists";
 import { createFileRoute, useNavigate } from "@/compat/router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";

@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { ShieldCheck } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { supportRepo } from "@/lib/repos/support";

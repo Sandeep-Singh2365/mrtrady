@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { createFileRoute } from "@/compat/router";
 import { keys } from "@/lib/queryKeys";
 import { PageHeader } from "@/components/AppShell";

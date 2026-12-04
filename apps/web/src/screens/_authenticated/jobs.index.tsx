@@ -6,7 +6,7 @@ import { SavedFilters } from "@/components/SavedFilters";
 import { ContactActions } from "@/components/ContactActions";
 import { MicButton } from "@/components/MicButton";
 import { createFileRoute, Link, useNavigate } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { jobFormsRepo } from "@/lib/repos/fieldWork";
 import { useState } from "react";
 import { useDraft } from "@/lib/useDraft";

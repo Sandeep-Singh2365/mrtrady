@@ -4,7 +4,7 @@ import { createFileRoute } from "@/compat/router";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { useServerFn } from "@/compat/server-fn";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { PageHeader } from "@/components/AppShell";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { useOrg } from "@/lib/data";

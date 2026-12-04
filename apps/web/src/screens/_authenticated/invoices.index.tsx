@@ -13,7 +13,7 @@ import { calcTotals, money } from "@mrtrady/domain/money";
 import { readyToInvoice } from "@mrtrady/domain/accounting";
 import { workflows } from "@/lib/repos/workflows";
 import { invalidateFor } from "@/lib/queryKeys";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import { BulkBar, SelectBox, useSelection } from "@/components/Bulk";
 import { TagChips, TagFilter } from "@/components/Tags";

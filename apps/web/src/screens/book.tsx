@@ -1,6 +1,6 @@
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
 import { getBookingPage, submitBooking } from "@/lib/public.functions";

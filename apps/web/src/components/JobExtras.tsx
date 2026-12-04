@@ -2,7 +2,7 @@ import { isRequired, isVisible, missingRequired, type Rules } from "@/lib/condit
 import { keys } from "@/lib/queryKeys";
 import { cachedRead } from "@/lib/offline-cache";
 import { useMe } from "@/lib/auth";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";

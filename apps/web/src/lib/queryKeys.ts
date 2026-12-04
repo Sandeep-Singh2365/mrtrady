@@ -1,6 +1,6 @@
 // One place for cache keys. List keys are prefixes of paged keys (usePagedQuery uses [key, "paged", ...]),
 // so invalidating qk.jobs.all refreshes every page of the jobs list without touching unrelated data.
-import type { QueryClient } from "@tanstack/react-query";
+import type { QueryClient } from "@/lib/query";
 
 /** Every cache-key root in the app. Screens build keys from these (never string literals), so a rename
  * or a targeted refresh can't silently miss a screen. Values are stable strings so existing caches match. */

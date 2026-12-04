@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/lib/toast";
 import type { DocumentLine } from "@/lib/repos/workflows";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { itemsRepo, type PriceItem } from "@/lib/repos/items";
 import { useDraft } from "@/lib/useDraft";
 import { keys } from "@/lib/queryKeys";

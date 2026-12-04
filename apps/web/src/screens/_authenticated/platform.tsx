@@ -2,7 +2,7 @@ import { supportRepo } from "@/lib/repos/support";
 import { platformRepo } from "@/lib/repos/platform";
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute, useNavigate } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { format } from "date-fns";

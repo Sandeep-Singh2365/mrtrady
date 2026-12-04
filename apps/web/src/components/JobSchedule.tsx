@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "@/compat/router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
 import { workflows } from "@/lib/repos/workflows";

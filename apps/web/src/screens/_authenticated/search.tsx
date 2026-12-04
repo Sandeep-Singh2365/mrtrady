@@ -1,7 +1,7 @@
 import { businessRepo } from "@/lib/repos/business";
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute, Link } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { z } from "zod";
 import { PageHeader } from "@/components/AppShell";
 

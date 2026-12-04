@@ -1,7 +1,7 @@
 import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useEffect, useRef, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/lib/toast";

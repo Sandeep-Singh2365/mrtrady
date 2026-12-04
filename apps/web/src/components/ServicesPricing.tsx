@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { materialsRepo } from "@/lib/repos/fieldWork";
 import { jobServicesRepo } from "@/lib/repos/jobServices";
 import { workflows } from "@/lib/repos/workflows";

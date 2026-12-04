@@ -1,5 +1,5 @@
 import { keys } from "@/lib/queryKeys";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "./auth";
 import { cheapestPlanWith, featureForPath, type FeatureRow } from "./entitlements";

@@ -2,7 +2,7 @@ import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
 import type { Rules } from "@/lib/conditionalForms";
 import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";

@@ -1,6 +1,6 @@
 import { keys } from "@/lib/queryKeys";
 import { createFileRoute } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { addMinutes, format, formatDistanceToNow } from "date-fns";
 import { getTracking } from "@/lib/public.functions";
 import { distanceKm, liveEtaMinutes } from "@/lib/location";
