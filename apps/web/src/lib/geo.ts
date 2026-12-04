@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { workspaceRepo } from "@/lib/repos/workspace";
 
 export type LatLng = { lat: number; lng: number };
 
@@ -25,7 +25,7 @@ export async function ensureSiteCoords(sites: { id: string; address: string | nu
   let found = 0;
   for (const s of sites.filter((x) => x.address && x.lat == null).slice(0, 15)) {
     const p = await geocode(s.address!).catch(() => null);
-    if (p) { found++; await supabase.from("client_sites").update(p).eq("id", s.id); }
+    if (p) { found++; await workspaceRepo.saveSiteCoords(s.id, p); }
     await new Promise((res) => setTimeout(res, 1100));
   }
   return found;
@@ -60,5 +60,5 @@ export async function currentWeather(p: LatLng): Promise<Weather | null> {
 /** Put a newly saved site on the map in the background (never blocks the save). */
 export function geocodeSiteLater(id: string, address: string) {
   if (!address.trim() || typeof window === "undefined") return;
-  void geocode(address).then((p) => (p ? supabase.from("client_sites").update(p).eq("id", id) : null)).catch(() => undefined);
+  void geocode(address).then((p) => (p ? workspaceRepo.saveSiteCoords(id, p) : null)).catch(() => undefined);
 }

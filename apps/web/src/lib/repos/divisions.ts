@@ -1,3 +1,5 @@
-import { supabase } from "@/integrations/supabase/client";
-import { unwrap } from "@/lib/data";
-export const divisionsRepo = { active: async () => unwrap(await supabase.from("divisions").select("*").eq("active", true).order("name")) };
+// divisions: runs on the API (apps/api/src/modules/divisions/divisions.repository.ts); this file is the typed browser side.
+import { remote } from "@/lib/api/rpc";
+import type * as Server from "@/lib/api/contracts/modules/divisions/divisions.repository";
+
+export const divisionsRepo = remote<typeof Server.divisionsRepo>("divisions");

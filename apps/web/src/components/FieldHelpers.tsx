@@ -8,7 +8,7 @@ import { CloudOff, RefreshCw } from "lucide-react";
 import { jobDetailRepo } from "@/lib/repos/fieldWork";
 import { ARRIVAL_RADIUS_M, distanceM } from "@/lib/phase5";
 import { onOutboxChange, onSyncing, replayOutbox, listOutbox, dropOutboxItem, setOutboxIdentity, resolveConflict } from "@/lib/offline";
-import { syncStatus } from "@/lib/offline-rules";
+import { syncStatus } from "@mrtrady/domain/offline-rules";
 import { CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
 import { useMe } from "@/lib/auth";
 import { Button } from "@/components/ui/button";

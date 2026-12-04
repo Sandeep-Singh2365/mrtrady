@@ -5,7 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import { queryClient } from "@/lib/query/app-client";
 import { usePathname } from "next/navigation";
 import { useRouter } from "@/compat/router";
-import { supabase } from "@/integrations/supabase/client";
+import { auth } from "@/lib/api/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { PoweredBy } from "@/components/PoweredBy";
 
@@ -15,7 +15,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const customerPage = /^\/(q|portal|track|feedback|sign|hub)\/|^\/book(\/|$)/.test(path);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    const { data } = auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       void router.invalidate();
       if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();

@@ -1,7 +1,8 @@
 // Offline outbox: field work saved with no signal is kept on the device and sent when back online.
 import { get, update } from "idb-keyval";
-import { supabase } from "@/integrations/supabase/client";
-import { canReplay, isConflict, stableInsertValues, type OutboxScope } from "./offline-rules";
+import { files } from "@/lib/api/files";
+import { workspaceRepo } from "@/lib/repos/workspace";
+import { canReplay, stableInsertValues, type OutboxScope } from "@mrtrady/domain/offline-rules";
 
 type Payload =
   | { id: string; kind: "insert" | "update"; table: "job_notes" | "job_forms" | "job_materials" | "job_photos" | "activity_log"; values: Record<string, unknown>; match?: { id: string }; baseUpdatedAt?: string | null }
@@ -40,25 +41,18 @@ async function enqueue(op: Op) { await update<Op[]>(KEY, (ops) => [...(ops ?? []
 async function run(op: Op): Promise<{ message: string; conflict?: boolean } | null> {
   if (!op.orgId) return { message: "The business for this saved change is missing" };
   if (op.kind === "photo") {
-    const up = await supabase.storage.from("job-files").upload(op.path, op.blob, { contentType: op.contentType, upsert: true });
+    const up = await files.from("job-files").upload(op.path, op.blob, { contentType: op.contentType, upsert: true });
     if (up.error && !/exists/i.test(up.error.message)) return up.error;
-    const r = await supabase.from("job_photos").upsert({ id: op.id, org_id: op.orgId, job_id: op.jobId, path: op.path, tag: op.tag ?? null }, { onConflict: "id", ignoreDuplicates: true });
+    const r = await workspaceRepo.outboxPhoto({ id: op.id, org_id: op.orgId, job_id: op.jobId, path: op.path, tag: op.tag ?? null });
     return r.error;
   }
   if (op.kind === "update" && !op.match?.id) return { message: "The record to update is missing" };
-  if (op.kind === "insert") return (await supabase.from(op.table).upsert(op.values as never, { onConflict: "id", ignoreDuplicates: true })).error;
-  // Optimistic concurrency: only overwrite if nobody changed the record since this phone last saw it.
-  if (op.baseUpdatedAt && VERSIONED.has(op.table)) {
-    const cur = await supabase.from(op.table as "job_forms").select("updated_at").eq("id", op.match!.id).maybeSingle();
-    if (cur.error) return cur.error;
-    if (isConflict((cur.data as { updated_at?: string } | null)?.updated_at, op.baseUpdatedAt)) return { message: CONFLICT, conflict: true };
-  }
-  const r = await supabase.from(op.table).update(op.values as never).eq("id", op.match?.id ?? "").select("*").maybeSingle();
-  if (!r.error) lastUpdatedAt.set(op.match!.id, (r.data as { updated_at?: string } | null)?.updated_at ?? null);
+  if (op.kind === "insert") return (await workspaceRepo.outboxWrite({ kind: "insert", table: op.table, values: op.values })).error;
+  // The API only overwrites if nobody changed the record since this phone last saw it (optimistic concurrency).
+  const r = await workspaceRepo.outboxWrite({ kind: "update", table: op.table, id: op.match!.id, values: op.values, baseUpdatedAt: op.baseUpdatedAt ?? null });
+  if (!r.error) lastUpdatedAt.set(op.match!.id, r.updatedAt ?? null);
   return r.error;
 }
-const VERSIONED = new Set(["job_notes", "job_forms", "job_materials"]);
-const CONFLICT = "Someone else changed this on another device since you went offline";
 const lastUpdatedAt = new Map<string, string | null>();
 
 /** Save now if possible; otherwise keep it on the device. Returns "saved", "queued", or an error message. */
@@ -90,9 +84,8 @@ export async function replayOutbox() {
   setSyncing(true);
   let sent = 0;
   try {
-    const { data: user, error: authError } = await supabase.auth.getUser();
-    const { data: org, error: orgError } = await supabase.rpc("current_org_id");
-    if (authError || orgError || user.user?.id !== identity?.userId || org !== identity?.orgId) return 0;
+    const who = await workspaceRepo.identity().catch(() => null);   // offline: try later
+    if (!who || !who.ok || who.userId !== identity?.userId || who.orgId !== identity?.orgId) return 0;
     const scope = identity;
     for (const op of await read()) {
       if (!canReplay(scope, op) || !canReplay(identity, op)) continue;

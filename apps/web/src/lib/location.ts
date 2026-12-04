@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { workspaceRepo } from "@/lib/repos/workspace";
 
 export function getPosition(): Promise<GeolocationPosition | null> {
   return new Promise((res) => {
@@ -18,7 +18,7 @@ export async function sendLocation(userId: string, ctx: TrackCtx = {}) {
   if (trackingPaused()) return null;
   const p = await getPosition();
   if (!p) return null;
-  await supabase.from("staff_locations").insert({ user_id: userId, lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy ?? null, job_id: ctx.jobId ?? null, status: ctx.status ?? null });
+  await workspaceRepo.recordLocation({ user_id: userId, lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy ?? null, job_id: ctx.jobId ?? null, status: ctx.status ?? null });
   return p;
 }
 
@@ -41,7 +41,7 @@ export function useLocationSharing(userId: string | undefined, active: boolean, 
       bg.addWatcher({ backgroundMessage: "Sharing your location with the office while you're working.", backgroundTitle: "Mr Trady — location on", requestPermissions: true, distanceFilter: 50 }, (loc) => {
         if (!loc || trackingPaused() || Date.now() - last < everyMs / 2) return;
         last = Date.now();
-        void supabase.from("staff_locations").insert({ user_id: userId, lat: loc.latitude, lng: loc.longitude, accuracy: loc.accuracy ?? null, job_id: jobId, status: status ?? null });
+        void workspaceRepo.recordLocation({ user_id: userId, lat: loc.latitude, lng: loc.longitude, accuracy: loc.accuracy ?? null, job_id: jobId, status: status ?? null }).catch(() => undefined);
       }).then((id) => { watcher = id; });
       return () => { if (watcher) void bg.removeWatcher({ id: watcher }); };
     }

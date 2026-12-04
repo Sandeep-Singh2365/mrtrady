@@ -1,23 +1,24 @@
 import { PostgrestClient } from "@supabase/postgrest-js";
 import type { Database } from "@mrtrady/domain/database.types";
 import { config } from "../config";
-import type { Claims } from "./db";
-import { getServiceToken } from "./jwt";
-import { postgrestFetch } from "./postgrest-fetch";
+import type { Claims } from "../common/db";
+import { getServiceToken } from "../common/jwt";
+import { postgrestFetch } from "../common/postgrest-fetch";
 import { storage, guessType } from "../storage/storage.service";
 import { authService } from "../auth/auth.service";
 
 /**
- * Server-side client with the same shape the original code used (`supabase.from(...)`, `.rpc(...)`,
- * `.storage.from(bucket)...`, `.auth.admin...`). Queries go through PostgREST with the caller's JWT,
- * so results and RLS are identical to the Lovable version.
+ * Database client for server code: `.from(table)...`, `.rpc(fn)`, `.storage.from(bucket)`, `.auth`.
+ * Queries are built with postgrest-js and run by the internal PostgREST as the caller's role (JWT), so
+ * row-level security decides what each user can read and write. A null token runs as the anonymous role.
  */
-export function createDbClient(opts: { token: () => Promise<string> | string; claims: Claims }) {
+export function createRestClient(opts: { token: () => Promise<string | null> | string | null; claims: Claims }) {
   // PostgrestClient is synchronous to build queries, so we wrap fetch to inject the (possibly refreshed) token lazily.
   const lazyFetch: typeof fetch = async (input, init) => {
     const t = await opts.token();
     const h = new Headers(init?.headers);
-    h.set("Authorization", `Bearer ${t}`);
+    if (t) h.set("Authorization", `Bearer ${t}`);
+    else h.delete("Authorization");
     return postgrestFetch(input, { ...init, headers: h });
   };
   const client = new PostgrestClient<Database>(config.postgrestUrl, { fetch: lazyFetch });
@@ -81,7 +82,7 @@ export function createDbClient(opts: { token: () => Promise<string> | string; cl
   };
 }
 
-export type DbClient = ReturnType<typeof createDbClient>;
+export type RestClient = ReturnType<typeof createRestClient>;
 
-/** Equivalent of Supabase's service-role client: bypasses RLS. Server-only. */
-export const adminClient = createDbClient({ token: () => getServiceToken(), claims: { role: "service_role" } });
+/** Service-role client: bypasses row-level security. Server-only (webhooks, scheduled jobs, admin tasks). */
+export const adminDb = createRestClient({ token: () => getServiceToken(), claims: { role: "service_role" } });

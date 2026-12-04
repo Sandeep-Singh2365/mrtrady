@@ -1,6 +1,6 @@
 // Client side of the server functions. The implementations live in apps/api/src/app/lib/*.functions.ts
 // (moved there unchanged) and are served by NestJS at /api/fn/<module>.<export>.
-import { apiFetch } from "@/integrations/supabase/client";
+import { apiFetch } from "@/lib/api/http";
 
 export type ServerFnCall = (arg?: { data?: any }) => Promise<any>;
 /** Shape of a server function as seen by the browser (types come from src/lib/fn-types). */

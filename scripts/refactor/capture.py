@@ -35,7 +35,7 @@ ROLE_PAGES = {"owner": APP, "office": ["/dashboard", "/jobs", "/jobs/{job}", "/q
 def settle(page):
     try: page.wait_for_load_state("networkidle", timeout=15000)
     except Exception: pass
-    page.wait_for_timeout(1200)
+    page.wait_for_timeout(int(os.environ.get("CAPTURE_SETTLE_MS", "1200")))
     try: page.wait_for_load_state("networkidle", timeout=8000)
     except Exception: pass
 
@@ -43,7 +43,10 @@ def visible_text(page):
     txt = page.evaluate("() => document.body ? document.body.innerText : ''")
     return re.sub(r"[ \t]+", " ", txt).strip()
 
+ONLY = [x for x in os.environ.get("CAPTURE_ONLY", "").split(",") if x]
+
 def capture(ctx, role, path, results):
+    if ONLY and f"{role} {path}" not in ONLY and path not in ONLY: return
     page = ctx.new_page()
     errors, failed = [], []
     page.on("pageerror", lambda e: errors.append(str(e)[:300]))

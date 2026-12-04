@@ -1,8 +1,11 @@
+import { addDays, startOfDay } from "date-fns";
 // "Today / Tomorrow / This week …" quick filters for jobs, quotes, invoices (pure, tested).
 export type When = "today" | "tomorrow" | "week" | "next_week" | "overdue" | "unscheduled";
 export const WHEN_LABEL: Record<When, string> = { today: "Today", tomorrow: "Tomorrow", week: "This week", next_week: "Next week", overdue: "Overdue", unscheduled: "Unscheduled" };
 
-const day = (d: Date, add = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + add);
+// startOfDay/addDays keep the timezone of `d` (a plain Date = device time; a TZDate = that zone), so the API can
+// compute the user's "today" from the timezone their device sends.
+const day = (d: Date, add = 0) => startOfDay(addDays(d, add));
 const monday = (d: Date) => day(d, -((d.getDay() + 6) % 7));
 
 /** Half-open [from, to) window. Overdue = before today; Unscheduled = no date. */

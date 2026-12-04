@@ -1,12 +1,6 @@
-import { supabase } from "@/integrations/supabase/client";
-import { unwrap } from "@/lib/data";
+// staffLocations: runs on the API (apps/api/src/modules/staffLocations/staffLocations.repository.ts); this file is the typed browser side.
+import { remote } from "@/lib/api/rpc";
+import type * as Server from "@/lib/api/contracts/modules/staffLocations/staffLocations.repository";
+export * from "@mrtrady/domain/staffLocations";
 
-export type LivePosition = { user_id: string; full_name: string | null; color: string | null; lat: number; lng: number; recorded_at: string; status: string | null; job_id: string | null; job_no: number | null; job_title: string | null };
-
-export const staffLocationsRepo = {
-  /** Latest point per technician in the last 12 hours, with the job they're on. */
-  async latest(): Promise<(LivePosition & { profiles: { full_name: string | null; color: string | null } })[]> {
-    const rows = (unwrap(await supabase.rpc("staff_live_positions")) ?? []) as LivePosition[];
-    return rows.map((r) => ({ ...r, profiles: { full_name: r.full_name, color: r.color } }));
-  },
-};
+export const staffLocationsRepo = remote<typeof Server.staffLocationsRepo>("staffLocations");

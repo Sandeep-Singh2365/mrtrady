@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { canTransition, nextStatuses } from "@mrtrady/domain/stateMachines";
 import { nextStatuses as suggestedJobMoves, type JobStatus } from "@mrtrady/domain/money";
-import { isConflict } from "./offline-rules";
+import { isConflict } from "@mrtrady/domain/offline-rules";
 import { resolvePerm } from "./permissions";
 import { DOCUMENTS, TAX_RULES } from "./documents";
 import { fieldType } from "./fieldTypes";
