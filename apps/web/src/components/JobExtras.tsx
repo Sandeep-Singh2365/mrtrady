@@ -2,7 +2,7 @@ import { isRequired, isVisible, missingRequired, type Rules } from "@/lib/condit
 import { keys } from "@/lib/queryKeys";
 import { cachedRead } from "@/lib/offline-cache";
 import { useMe } from "@/lib/auth";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
@@ -10,7 +10,7 @@ import { Trash2 } from "lucide-react";
 import { expensesRepo, jobFormsRepo, recurringRepo } from "@/lib/repos/fieldWork";
 import { saveOrQueue } from "@/lib/offline";
 import { unwrap } from "@/lib/data";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";

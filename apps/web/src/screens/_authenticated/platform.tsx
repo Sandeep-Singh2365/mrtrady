@@ -1,22 +1,21 @@
 import { supportRepo } from "@/lib/repos/support";
 import { platformRepo } from "@/lib/repos/platform";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, useNavigate } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen, useNavigate } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { format } from "date-fns";
 import { PageHeader } from "@/components/AppShell";
 import { useMe } from "@/lib/auth";
-import { mrr, type Plan } from "@/lib/saas";
+import { mrr, type Plan } from "@mrtrady/domain/saas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useServerFn } from "@/compat/server-fn";
-import { resetDemoData } from "@/lib/demo.functions";
+import { resetDemoData } from "@/lib/procedures/demo";
 import { CompanyDetails, OrgFeatureOverrides, PlanManager } from "@/components/PlanManager";
 
-export const Route = createFileRoute("/_authenticated/platform")({
+export const Route = defineScreen("/_authenticated/platform")({
   head: () => ({ meta: [{ title: "Platform admin — Mr Trady" }] }),
   component: Platform,
 });
@@ -27,7 +26,7 @@ function Platform() {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const { data: rows = [], refetch } = useQuery({ queryKey: [keys.platform], enabled: !!me?.isPlatformAdmin, queryFn: async () => { const [r, d] = await Promise.all([platformRepo.overview(), platformRepo.demoIds()]); if (r.error) throw r.error; const demo = new Set(((d.data ?? []) as unknown as string[]).map((x) => (typeof x === "string" ? x : (x as { platform_demo_ids: string }).platform_demo_ids))); return r.data.map((x) => ({ ...x, is_demo: demo.has(x.id) })); } });
-  const resetDemo = useServerFn(resetDemoData);
+  const resetDemo = resetDemoData;
   const [resetting, setResetting] = useState(false);
   const { data: plans = [] } = useQuery({ queryKey: [keys.plans], queryFn: async () => (await platformRepo.plans()).data ?? [] });
   const { data: coupons = [], refetch: rc } = useQuery({ queryKey: [keys.coupons], enabled: !!me?.isPlatformAdmin, queryFn: async () => (await platformRepo.coupons()).data ?? [] });

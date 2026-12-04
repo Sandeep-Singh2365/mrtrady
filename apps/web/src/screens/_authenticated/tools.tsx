@@ -4,9 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage, searchTerm } from "@/lib/paging";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { toast } from "@/lib/toast";
 import { operationsRepo } from "@/lib/repos/operations";
 import { rows } from "@/lib/repos/rows";
@@ -15,7 +15,7 @@ import { Del, QuickAdd, Table } from "@/components/Kit";
 import { unwrap, useStaff } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/_authenticated/tools")({
+export const Route = defineScreen("/_authenticated/tools")({
   head: () => ({ meta: [{ title: "Tools & plant — Mr Trady" }] }),
   component: Tools,
 });

@@ -1,7 +1,7 @@
 import { scheduleRepo } from "@/lib/repos/schedule";
 import { rescheduleJob } from "@/lib/schedule";
-import { createFileRoute, Link, ClientOnly } from "@/compat/router";
-import { useQueryClient } from "@tanstack/react-query";
+import { defineScreen, Link, ClientOnly } from "@/lib/navigation";
+import { useQueryClient } from "@/lib/query";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ensureSiteCoords } from "@/lib/geo";
 import { addDays, format, isSameDay, startOfWeek } from "date-fns";
@@ -9,7 +9,7 @@ import { toast } from "@/lib/toast";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/AppShell";
 import { useStaff } from "@/lib/data";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { jobsRepo } from "@/lib/repos/jobs";
 import { qk, keys } from "@/lib/queryKeys";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ import { DayAgenda } from "@/components/DayAgenda";
 const JobsMap = lazy(() => import("@/components/JobsMap"));
 type MapPin = import("@/components/JobsMap").MapPin;
 
-export const Route = createFileRoute("/_authenticated/dispatch")({
+export const Route = defineScreen("/_authenticated/dispatch")({
   head: () => ({ meta: [{ title: "Dispatch board — Mr Trady" }] }),
   component: Dispatch,
 });

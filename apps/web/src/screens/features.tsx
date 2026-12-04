@@ -1,7 +1,7 @@
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { CTA, Hero, MarketingLayout, meta } from "@/components/Marketing";
 
-export const Route = createFileRoute("/features")({
+export const Route = defineScreen("/features")({
   head: () => meta("Features — Mr Trady job management", "Scheduling, dispatch, quoting, invoicing, payments, safety forms, certificates, timesheets, payroll, inventory, projects and in-house accounting in one app."),
   component: Features,
 });

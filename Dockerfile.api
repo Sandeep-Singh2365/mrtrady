@@ -5,9 +5,10 @@ WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
+COPY packages/domain/package.json packages/domain/
 RUN npm ci --no-audit --no-fund --ignore-scripts
 COPY apps/api apps/api
-COPY apps/web/src apps/web/src
+COPY packages/domain packages/domain
 COPY db db
 RUN npm run build -w apps/api
 

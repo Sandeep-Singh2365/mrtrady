@@ -1,5 +1,5 @@
 // Bundles the API (and every npm package it uses) into dist/main.js, so the production image needs no node_modules.
-// tsconfig "paths" (incl. the shared ../web/src code) are resolved by esbuild.
+// tsconfig "paths" and the shared @mrtrady/domain package are resolved by esbuild.
 import { build } from "esbuild";
 await build({
   entryPoints: ["src/main.ts"],

@@ -3,20 +3,22 @@
   "private": true,
   "version": "0.1.0",
   "workspaces": [
+    "packages/domain",
     "apps/api",
     "apps/web"
   ],
   "scripts": {
     "dev": "concurrently -n api,web -c blue,green \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
     "build": "npm run build -w apps/api && npm run build -w apps/web",
-    "typecheck": "npm run typecheck -w apps/api && npm run typecheck -w apps/web",
-    "test": "npm run test -w apps/api && npm run test -w apps/web",
+    "typecheck": "npm run typecheck -w packages/domain && npm run typecheck -w apps/api && npm run typecheck -w apps/web",
+    "test": "npm run test -w packages/domain && npm run test -w apps/api && npm run test -w apps/web",
     "db:migrate": "node db/migrate.mjs",
     "db:status": "node db/migrate.mjs --status",
     "db:up": "docker compose up -d db postgrest",
     "db:down": "docker compose down",
     "smoke": "node scripts/smoke.mjs",
-    "gen": "npm run gen -w apps/api && node scripts/gen-fn-types.mjs && node scripts/port-web.mjs"
+    "gen": "npm run gen -w apps/api && node scripts/gen-contracts.mjs && node scripts/gen-procedure-stubs.mjs",
+    "check:contracts": "npm run gen && git diff --exit-code -- apps/web/src/lib/api/contracts apps/web/src/lib/procedures apps/api/src/rpc/registry.generated.ts apps/api/src/webhooks/registry.generated.ts"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

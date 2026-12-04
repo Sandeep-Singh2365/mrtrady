@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { Link } from "@/lib/navigation";
+import { useQuery } from "@/lib/query";
 import { CheckCircle2, Circle, X } from "lucide-react";
 import { complianceRepo } from "@/lib/repos/compliance";
 import { keys } from "@/lib/queryKeys";

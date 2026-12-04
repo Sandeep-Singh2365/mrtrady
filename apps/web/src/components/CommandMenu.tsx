@@ -1,7 +1,7 @@
-import { useNavigate } from "@/compat/router";
+import { useNavigate } from "@/lib/navigation";
 import { useEffect, useState } from "react";
 import { Moon, Sun, Command as CmdIcon } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { fieldPlusRepo, type SearchHit } from "@/lib/repos/fieldPlus";
 import { keys } from "@/lib/queryKeys";
 

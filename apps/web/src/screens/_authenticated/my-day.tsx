@@ -1,7 +1,7 @@
 import { scheduleRepo } from "@/lib/repos/schedule";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, Link } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { defineScreen, Link } from "@/lib/navigation";
+import { useQuery } from "@/lib/query";
 import { addDays, format, isSameDay } from "date-fns";
 import { useState } from "react";
 import { MapPin, Phone, ChevronLeft, ChevronRight, Calculator, HeartPulse, BookImage, ScanLine } from "lucide-react";
@@ -10,13 +10,13 @@ import { ChemCalculator } from "@/components/Compliance";
 import { StatusPill } from "@/components/AppShell";
 import { JOB_SELECT, unwrap } from "@/lib/data";
 import { useMe } from "@/lib/auth";
-import { STATUS_LABEL, type JobStatus } from "@/lib/money";
+import { STATUS_LABEL, type JobStatus } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { ClockCard } from "@/components/ClockCard";
 import { GeofenceWatcher } from "@/components/GeofenceWatcher";
 import { directionsUrl } from "@/components/FieldBar";
 
-export const Route = createFileRoute("/_authenticated/my-day")({
+export const Route = defineScreen("/_authenticated/my-day")({
   head: () => ({ meta: [{ title: "My Day — Mr Trady" }] }),
   component: MyDay,
 });

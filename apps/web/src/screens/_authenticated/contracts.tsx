@@ -1,12 +1,12 @@
 import { keys } from "@/lib/queryKeys";
 import { moveStatus } from "@/lib/repos/statusGuard";
-import { nextStatuses } from "@/lib/stateMachines";
+import { nextStatuses } from "@mrtrady/domain/stateMachines";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage, searchTerm } from "@/lib/paging";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-export const Route = createFileRoute("/_authenticated/contracts")({
+export const Route = defineScreen("/_authenticated/contracts")({
   head: () => ({ meta: [{ title: "Contracts — Mr Trady" }] }),
   component: Contracts,
 });

@@ -29,7 +29,7 @@ function toUser(r: any): AuthUser {
   };
 }
 
-/** Password auth compatible with the Supabase users exported from Lovable (bcrypt $2a$ hashes keep working). */
+/** Password auth with bcrypt hashes (imported $2a$ hashes keep working). */
 export const authService = {
   async getUser(id: string) {
     const r = await sql(`select * from auth.users where id=$1 and deleted_at is null`, [id]);
@@ -98,7 +98,7 @@ export const authService = {
       const claimed = await sql(`update auth.refresh_tokens set revoked_at = now(), replaced_at = now() where id=$1 and revoked_at is null`, [row.id]);
       if (claimed.rowCount) return this.renew(row, meta);
     }
-    // Already swapped moments ago (two tabs refreshing at once): allow it, like Supabase's reuse interval.
+    // Already swapped moments ago (two tabs refreshing at once): allow it within a short reuse window.
     const st = (await sql(`select replaced_at is not null as swapped, replaced_at > now() - interval '15 seconds' as fresh from auth.refresh_tokens where id=$1`, [row.id])).rows[0];
     if (st?.fresh) return this.renew(row, meta);
     // Signed out (logout, password change): just refuse.

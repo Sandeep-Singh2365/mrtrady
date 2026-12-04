@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useNavigate } from "@/compat/router";
+import { useNavigate } from "@/lib/navigation";
 import { toast } from "@/lib/toast";
 import { fieldPlusRepo, geoRepo } from "@/lib/repos/fieldPlus";
 import { getPosition } from "@/lib/location";

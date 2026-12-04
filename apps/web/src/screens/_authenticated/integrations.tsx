@@ -1,9 +1,8 @@
 import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
 import { useOrg } from "@/lib/data";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@/compat/server-fn";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
@@ -12,9 +11,9 @@ import { Table } from "@/components/Kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useMe } from "@/lib/auth";
-import { connectionsReady, disconnect, startConnect, syncNow } from "@/lib/connections.functions";
+import { connectionsReady, disconnect, startConnect, syncNow } from "@/lib/procedures/connections";
 
-export const Route = createFileRoute("/_authenticated/integrations")({
+export const Route = defineScreen("/_authenticated/integrations")({
   head: () => ({ meta: [{ title: "Integrations — Mr Trady" }, { name: "description", content: "Connect accounting and card payment accounts." }] }),
   validateSearch: (s: Record<string, unknown>) => ({ result: typeof s["result"] === "string" ? (s["result"] as string) : undefined }),
   component: Integrations,
@@ -40,10 +39,10 @@ function Integrations() {
   const { data: me } = useMe();
   const qc = useQueryClient();
   const { result } = Route.useSearch();
-  const ready = useServerFn(connectionsReady);
-  const start = useServerFn(startConnect);
-  const unlink = useServerFn(disconnect);
-  const sync = useServerFn(syncNow);
+  const ready = connectionsReady;
+  const start = startConnect;
+  const unlink = disconnect;
+  const sync = syncNow;
   const [busy, setBusy] = useState<string | null>(null);
   useEffect(() => { if (result) toast(result); }, [result]);
   const { data: status } = useQuery({ queryKey: [keys.connReady], queryFn: () => ready() });
@@ -56,15 +55,15 @@ function Integrations() {
 
   const connect = async (p: string) => {
     setBusy(p);
-    try { const r = await start({ data: { provider: p } }); window.location.href = r.url; } catch (e) { toast.error((e as Error).message); setBusy(null); }
+    try { const r = await start({ provider: p }); window.location.href = r.url; } catch (e) { toast.error((e as Error).message); setBusy(null); }
   };
   const saveSettings = async (table: "integration_connections" | "payment_accounts", provider: string, settings: Record<string, string>, id?: string) => {
     const { error } = await accountRepo.saveProviderSettings(table, provider, settings, id);
     if (error) toast.error(error.message); else { toast.success("Saved"); refresh(); }
   };
 
-  const onSync = async (id: string) => { setBusy(id); try { const r = await sync({ data: { provider: id } }); toast.success(`Sent ${r.synced}, failed ${r.failed}${r.remaining ? `, ${r.remaining} still to go` : ""}`); } catch (e) { toast.error((e as Error).message); } setBusy(null); refresh(); };
-  const onUnlink = async (id: string, name: string) => { if (!confirm(`Disconnect ${name}?`)) return; await unlink({ data: { provider: id } }); refresh(); };
+  const onSync = async (id: string) => { setBusy(id); try { const r = await sync({ provider: id }); toast.success(`Sent ${r.synced}, failed ${r.failed}${r.remaining ? `, ${r.remaining} still to go` : ""}`); } catch (e) { toast.error((e as Error).message); } setBusy(null); refresh(); };
+  const onUnlink = async (id: string, name: string) => { if (!confirm(`Disconnect ${name}?`)) return; await unlink({ provider: id }); refresh(); };
   const common = { busy, onConnect: connect, onSync, onUnlink, onSave: saveSettings };
 
   return (

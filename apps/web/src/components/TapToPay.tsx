@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { useServerFn } from "@/compat/server-fn";
 import QRCode from "qrcode";
 import { Nfc, QrCode, Copy } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { checkTerminal, invoicePayLink, startTapToPay } from "@/lib/connections.functions";
+import { checkTerminal, invoicePayLink, startTapToPay } from "@/lib/procedures/connections";
 import { collectOnPhone, tapToPayPlugin } from "@/lib/tapToPay";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
@@ -13,9 +12,9 @@ const money = (n: number) => `$${n.toFixed(2)}`;
 /** Take a contactless payment on site: on the phone app the phone itself is the card reader;
  *  in the browser the customer scans a QR code and taps/pays on their own phone. */
 export function TapToPay({ invoiceId, balance, onPaid }: { invoiceId: string; balance: number; onPaid: () => void }) {
-  const start = useServerFn(startTapToPay);
-  const link = useServerFn(invoicePayLink);
-  const check = useServerFn(checkTerminal);
+  const start = startTapToPay;
+  const link = invoicePayLink;
+  const check = checkTerminal;
   const [busy, setBusy] = useState(false);
   const [qr, setQr] = useState<{ url: string; img: string } | null>(null);
   if (balance <= 0) return null;
@@ -24,11 +23,11 @@ export function TapToPay({ invoiceId, balance, onPaid }: { invoiceId: string; ba
   async function tap() {
     setBusy(true);
     try {
-      const s = await start({ data: { invoiceId, amount: balance } });
+      const s = await start({ invoiceId, amount: balance });
       toast(`Hold the customer's card or phone near the top of your phone — ${money(balance)}`);
       await collectOnPhone(native!, s);
       for (let i = 0; i < 20; i++) {
-        const { status } = await check({ data: { id: s.id } });
+        const { status } = await check({ id: s.id });
         if (status === "completed") { toast.success("Payment received"); onPaid(); return; }
         if (status !== "pending") { toast.error(`Payment ${status}`); return; }
         await new Promise((r) => setTimeout(r, 1500));
@@ -40,7 +39,7 @@ export function TapToPay({ invoiceId, balance, onPaid }: { invoiceId: string; ba
   async function showQr() {
     setBusy(true);
     try {
-      const r = await link({ data: { invoiceId, amount: balance } });
+      const r = await link({ invoiceId, amount: balance });
       if (!r.url) { toast.error(r.error ?? "Couldn't create the payment link"); return; }
       setQr({ url: r.url, img: await QRCode.toDataURL(r.url, { width: 260, margin: 1 }) });
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }

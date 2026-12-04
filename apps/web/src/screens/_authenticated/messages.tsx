@@ -1,10 +1,9 @@
 import { backOfficeRepo } from "@/lib/repos/backOffice";
 import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
-import { useServerFn } from "@/compat/server-fn";
-import { getChannelStatus, sendOutbox } from "@/lib/messaging.functions";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getChannelStatus, sendOutbox } from "@/lib/procedures/messaging";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";
@@ -17,9 +16,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 
-export const Route = createFileRoute("/_authenticated/messages")({
+export const Route = defineScreen("/_authenticated/messages")({
   head: () => ({ meta: [{ title: "Messages — Mr Trady" }, { name: "description", content: "Manage messages for your trade business in Mr Trady." }, { property: "og:title", content: "Messages — Mr Trady" }, { property: "og:description", content: "Manage messages for your trade business." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Messages,
 });
@@ -36,7 +35,7 @@ function Messages() {
   const log = pg.rows;
 
   const status = useQuery({ queryKey: [keys.channelStatus], queryFn: () => getChannelStatus() }).data;
-  const send = useServerFn(sendOutbox);
+  const send = sendOutbox;
   async function sendNow() {
     try { const r = await send(); toast.success(`Sent ${r.sent} · failed ${r.failed} · waiting ${r.waiting}`); qc.invalidateQueries({ queryKey: [keys.messageLog] }); }
     catch (e) { toast.error((e as Error).message); }

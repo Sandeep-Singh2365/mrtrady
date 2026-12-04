@@ -1,7 +1,5 @@
-import { supabase } from "@/integrations/supabase/client";
-import { unwrap } from "@/lib/data";
+// access: runs on the API (apps/api/src/modules/access/access.repository.ts); this file is the typed browser side.
+import { remote } from "@/lib/api/rpc";
+import type * as Server from "@/lib/api/contracts/modules/access/access.repository";
 
-export const accessRepo = {
-  customRoles: async () => unwrap(await supabase.from("custom_roles").select("*").order("name")),
-  rename: async (id: string, name: string) => unwrap(await supabase.from("custom_roles").update({ name }).eq("id", id)),
-};
+export const accessRepo = remote<typeof Server.accessRepo>("access");

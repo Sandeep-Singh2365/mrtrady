@@ -2,25 +2,25 @@ import { NewDocDialog } from "@/components/NewDocDialog";
 import { listsRepo } from "@/lib/repos/lists";
 import { SavedFilters } from "@/components/SavedFilters";
 import { Pager } from "@/components/Pager";
-import { createFileRoute, Link, useNavigate } from "@/compat/router";
+import { defineScreen, Link, useNavigate } from "@/lib/navigation";
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
 import { ClientPicker, useClient } from "@/components/ClientPicker";
 import { PageHeader, StatusPill } from "@/components/AppShell";
 import { useSettings } from "@/lib/data";
-import { calcTotals, money } from "@/lib/money";
+import { calcTotals, money } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { BulkBar, SelectBox, useSelection } from "@/components/Bulk";
 import { TagChips, TagFilter } from "@/components/Tags";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { nextSort, sortParam, type Sort, type When } from "@/lib/quickRanges";
+import { nextSort, sortParam, type Sort, type When } from "@mrtrady/domain/quickRanges";
 import { SortHeader, WhenChips } from "@/components/SortHeader";
 import { FirstRecord, ListState } from "@/components/ListState";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/quotes/")({
+export const Route = defineScreen("/_authenticated/quotes/")({
   validateSearch: (s: Record<string, unknown>): { new?: boolean | undefined } => ({ new: s["new"] === true || s["new"] === "true" ? true : undefined }),
   head: () => ({ meta: [{ title: "Quotes — Mr Trady" }, { name: "description", content: "Manage your trade business quotes in Mr Trady." }, { property: "og:title", content: "Quotes — Mr Trady" }, { property: "og:description", content: "Manage your trade business quotes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Quotes,

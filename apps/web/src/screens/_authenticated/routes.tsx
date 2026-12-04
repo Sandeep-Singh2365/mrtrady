@@ -1,7 +1,7 @@
 import { scheduleRepo } from "@/lib/repos/schedule";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, Link, ClientOnly } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen, Link, ClientOnly } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { format, startOfDay, endOfDay } from "date-fns";
 import { GripVertical, MapPin, Navigation } from "lucide-react";
@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 
 const JobsMap = lazy(() => import("@/components/JobsMap"));
 
-export const Route = createFileRoute("/_authenticated/routes")({
+export const Route = defineScreen("/_authenticated/routes")({
   head: () => ({ meta: [{ title: "Route planner — Mr Trady" }] }),
   component: Routes,
 });

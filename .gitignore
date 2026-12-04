@@ -13,3 +13,4 @@ out
 coverage
 .vercel
 .DS_Store
+*.tsbuildinfo

@@ -1,7 +1,7 @@
 import { financeRepo } from "@/lib/repos/finance";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { endOfMonth, format, startOfMonth, startOfQuarter, endOfQuarter, startOfYear } from "date-fns";
 import { toast } from "@/lib/toast";
@@ -9,14 +9,14 @@ import { Download } from "lucide-react";
 import { save } from "@/lib/save";
 import { PageHeader } from "@/components/AppShell";
 import { unwrap, useSettings, allRows } from "@/lib/data";
-import { calcTotals, money } from "@/lib/money";
-import { agingBucket, downloadCsv, invoiceBalance, profitAndLoss, type AgingBucket } from "@/lib/accounting";
+import { calcTotals, money } from "@mrtrady/domain/money";
+import { agingBucket, downloadCsv, invoiceBalance, profitAndLoss, type AgingBucket } from "@mrtrady/domain/accounting";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, KV, Del, Table, QuickAdd } from "@/components/Kit";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export const Route = createFileRoute("/_authenticated/accounting")({
+export const Route = defineScreen("/_authenticated/accounting")({
   head: () => ({ meta: [{ title: "Accounting — Mr Trady" }] }),
   component: Accounting,
 });

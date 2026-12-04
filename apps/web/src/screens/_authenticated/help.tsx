@@ -1,7 +1,7 @@
 import { coreRepo } from "@/lib/repos/core";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, Link, useNavigate } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { defineScreen, Link, useNavigate } from "@/lib/navigation";
+import { useQuery } from "@/lib/query";
 import { useMemo, useState } from "react";
 import { toast } from "@/lib/toast";
 import { CheckCircle2, Circle } from "lucide-react";
@@ -12,7 +12,7 @@ import { Md, startTour, useHelpArticles, type Article } from "@/components/HelpK
 import { useMe } from "@/lib/auth";
 import { useFeatures } from "@/lib/features";
 
-export const Route = createFileRoute("/_authenticated/help")({
+export const Route = defineScreen("/_authenticated/help")({
   head: () => ({ meta: [{ title: "Help centre — Mr Trady" }, { name: "description", content: "Searchable guides and walkthroughs for every part of Mr Trady." }] }),
   component: Help,
 });

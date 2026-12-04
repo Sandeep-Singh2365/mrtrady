@@ -1,17 +1,17 @@
 import { coreRepo } from "@/lib/repos/core";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, Link, Navigate } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { defineScreen, Link, Navigate } from "@/lib/navigation";
+import { useQuery } from "@/lib/query";
 import { addDays, format, isToday, startOfDay } from "date-fns";
 import { PageHeader, StatusPill } from "@/components/AppShell";
 import { JOB_SELECT, useSettings } from "@/lib/data";
 import type { jobsRepo } from "@/lib/repos/jobs";
 import { useMe } from "@/lib/auth";
-import { money, STATUS_LABEL, type JobStatus } from "@/lib/money";
+import { money, STATUS_LABEL, type JobStatus } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { GettingStarted, LicenceAlerts } from "@/components/GettingStarted";
 
-export const Route = createFileRoute("/_authenticated/dashboard")({
+export const Route = defineScreen("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Mr Trady" }] }),
   component: Dashboard,
 });

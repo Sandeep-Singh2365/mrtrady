@@ -1,22 +1,21 @@
 import { businessRepo } from "@/lib/repos/business";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
-import { useServerFn } from "@/compat/server-fn";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { PageHeader } from "@/components/AppShell";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { useOrg } from "@/lib/data";
 import { useMe } from "@/lib/auth";
-import { accessState, seatLimit, subscriptionPrice, type Plan } from "@/lib/saas";
+import { accessState, seatLimit, subscriptionPrice, type Plan } from "@mrtrady/domain/saas";
 import { openSubscriptionCheckout } from "@/lib/paddle";
-import { billingPortal } from "@/lib/billing.functions";
+import { billingPortal } from "@/lib/procedures/billing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/_authenticated/billing")({
+export const Route = defineScreen("/_authenticated/billing")({
   head: () => ({ meta: [{ title: "Plan & billing — Mr Trady" }] }),
   component: Billing,
 });
@@ -24,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/billing")({
 function Billing() {
   const { data: o } = useOrg();
   const { data: me } = useMe();
-  const portal = useServerFn(billingPortal);
+  const portal = billingPortal;
   const [interval, setInterval] = useState<"month" | "year">("month");
   const [extra, setExtra] = useState(0);
   const [busy, setBusy] = useState(false);

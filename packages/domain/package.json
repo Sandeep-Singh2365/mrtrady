@@ -1,0 +1,19 @@
+{
+  "name": "@mrtrady/domain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Framework-free domain code shared by the API and the web app: database types, validation, state machines, money and date rules, the wire codec.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run --root .",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@date-fns/tz": "^1.5.0",
+    "date-fns": "^4.4.0",
+    "zod": "^4"
+  }
+}

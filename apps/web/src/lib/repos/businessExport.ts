@@ -1,7 +1,6 @@
-import { supabase } from "@/integrations/supabase/client";
-import { fetchAll } from "@/lib/data";
+// businessExport: runs on the API (apps/api/src/modules/businessExport/businessExport.repository.ts); this file is the typed browser side.
+import { remote } from "@/lib/api/rpc";
+import type * as Server from "@/lib/api/contracts/modules/businessExport/businessExport.repository";
+export * from "@mrtrady/domain/businessExport";
 
-export const EXPORT_TABLES = ["clients", "client_sites", "jobs", "job_notes", "job_materials", "quotes", "quote_lines", "invoices", "invoice_lines", "payments", "credit_notes", "expenses", "bills", "items", "purchase_orders", "timesheets", "client_assets", "contracts", "certificates", "subcontractor_bills", "requests", "feedback", "activity_log"] as const;
-export const businessExportRepo = {
-  table: (table: (typeof EXPORT_TABLES)[number]) => fetchAll((a, b) => supabase.from(table as never).select("*").order("id" as never).range(a, b) as never, 200000),
-};
+export const businessExportRepo = remote<typeof Server.businessExportRepo>("businessExport");

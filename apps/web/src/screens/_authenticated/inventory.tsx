@@ -1,7 +1,7 @@
 import { backOfficeRepo } from "@/lib/repos/backOffice";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
@@ -11,13 +11,13 @@ import { unwrap } from "@/lib/data";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage, searchTerm } from "@/lib/paging";
-import { isLowStock } from "@/lib/accounting";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
+import { isLowStock } from "@mrtrady/domain/accounting";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
-export const Route = createFileRoute("/_authenticated/inventory")({
+export const Route = defineScreen("/_authenticated/inventory")({
   head: () => ({ meta: [{ title: "Inventory — Mr Trady" }] }),
   component: Inventory,
 });

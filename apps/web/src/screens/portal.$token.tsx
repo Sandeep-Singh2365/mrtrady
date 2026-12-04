@@ -2,20 +2,20 @@ import { Fragment } from "react";
 import { DocEditor } from "@/components/DocEditor";
 import type { DocBusiness } from "@/lib/docLayout";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, Link } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { defineScreen, Link } from "@/lib/navigation";
+import { useQuery } from "@/lib/query";
 import { format } from "date-fns";
-import { getPortal } from "@/lib/public.functions";
-import { calcTotals, money, STATUS_LABEL, type JobStatus } from "@/lib/money";
-import { invoiceBalance } from "@/lib/accounting";
+import { getPortal } from "@/lib/procedures/public";
+import { calcTotals, money, STATUS_LABEL, type JobStatus } from "@mrtrady/domain/money";
+import { invoiceBalance } from "@mrtrady/domain/accounting";
 import { StatusPill } from "@/components/AppShell";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
-import { paymentsEnabled, payInvoice } from "@/lib/payments.functions";
+import { paymentsEnabled, payInvoice } from "@/lib/procedures/payments";
 import { Button } from "@/components/ui/button";
-import { hubRequestWork, hubUpdateDetails } from "@/lib/hub.functions";
+import { hubRequestWork, hubUpdateDetails } from "@/lib/procedures/hub";
 
-export const Route = createFileRoute("/portal/$token")({
+export const Route = defineScreen("/portal/$token")({
   head: () => ({
     meta: [
       { title: "Client portal — Mr Trady" },
@@ -32,14 +32,14 @@ export const Route = createFileRoute("/portal/$token")({
 
 function Portal() {
   const { token } = Route.useParams();
-  const { data, isLoading } = useQuery({ queryKey: [keys.portal, token], queryFn: () => getPortal({ data: { token } }) });
+  const { data, isLoading } = useQuery({ queryKey: [keys.portal, token], queryFn: () => getPortal({ token }) });
   const { data: canPay } = useQuery({ queryKey: [keys.payEnabled], queryFn: () => paymentsEnabled() });
   const [tip, setTip] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   async function pay(invoiceId: string) {
     setBusy(true);
-    try { const r = await payInvoice({ data: { portalToken: token, invoiceId, tip: tip[invoiceId] ?? 0 } }); window.location.assign(r.url); }
+    try { const r = await payInvoice({ portalToken: token, invoiceId, tip: tip[invoiceId] ?? 0 }); window.location.assign(r.url); }
     catch (e) { toast.error((e as Error).message); setBusy(false); }
   }
   if (isLoading) return <div className="p-10 text-center text-muted-foreground">Loading…</div>;
@@ -127,7 +127,7 @@ function RequestWork({ token }: { token: string }) {
   return (
     <form className="space-y-2 rounded-lg border bg-card p-4" onSubmit={async (e) => {
       e.preventDefault(); setBusy(true);
-      try { await hubRequestWork({ data: { portalToken: token, description: desc, ...(when ? { preferred_time: when } : {}) } }); toast.success("Request sent — we'll be in touch"); setOpen(false); setDesc(""); }
+      try { await hubRequestWork({ portalToken: token, description: desc, ...(when ? { preferred_time: when } : {}) }); toast.success("Request sent — we'll be in touch"); setOpen(false); setDesc(""); }
       catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
     }}>
       <b>What do you need done?</b>
@@ -146,7 +146,7 @@ function MyDetails({ token, current }: { token: string; current: { phone?: strin
     <form className="w-full space-y-2 rounded-lg border bg-card p-4 text-sm" onSubmit={async (e) => {
       e.preventDefault();
       try {
-        await hubUpdateDetails({ data: { portalToken: token, ...(f.phone ? { phone: f.phone } : {}), ...(f.email ? { email: f.email } : {}), preferred_contact: f.preferred_contact as "", marketing_opt_out: f.marketing_opt_out, ...(f.new_site ? { new_site: f.new_site } : {}) } });
+        await hubUpdateDetails({ portalToken: token, ...(f.phone ? { phone: f.phone } : {}), ...(f.email ? { email: f.email } : {}), preferred_contact: f.preferred_contact as "", marketing_opt_out: f.marketing_opt_out, ...(f.new_site ? { new_site: f.new_site } : {}) });
         toast.success("Thanks — your details are updated"); setOpen(false);
       } catch (err) { toast.error((err as Error).message); }
     }}>

@@ -2,8 +2,8 @@ import { businessRepo } from "@/lib/repos/business";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage } from "@/lib/paging";
-import { createFileRoute } from "@/compat/router";
+import { readPage } from "@mrtrady/domain/paging";
+import { defineScreen } from "@/lib/navigation";
 import { useState } from "react";
 import { format } from "date-fns";
 import { PageHeader } from "@/components/AppShell";
@@ -11,7 +11,7 @@ import { Table } from "@/components/Kit";
 import { useStaff } from "@/lib/data";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/activity")({
+export const Route = defineScreen("/_authenticated/activity")({
   head: () => ({ meta: [{ title: "Activity log — Mr Trady" }, { name: "description", content: "Manage activity for your trade business in Mr Trady." }, { property: "og:title", content: "Activity log — Mr Trady" }, { property: "og:description", content: "Manage activity for your trade business." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Activity,
 });

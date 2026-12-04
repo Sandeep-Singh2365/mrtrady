@@ -22,7 +22,7 @@ export async function signAccessToken(user: { id: string; email?: string | null 
 }
 
 let serviceToken: { token: string; exp: number } | null = null;
-/** Short-lived service_role token for server-side work through PostgREST (bypasses RLS like Supabase's service key). */
+/** Short-lived service_role token for server-side work through PostgREST (bypasses row-level security). */
 export async function getServiceToken() {
   const now = Math.floor(Date.now() / 1000);
   if (serviceToken && serviceToken.exp - now > 60) return serviceToken.token;

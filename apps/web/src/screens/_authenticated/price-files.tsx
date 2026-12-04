@@ -1,16 +1,16 @@
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { operationsRepo } from "@/lib/repos/operations";
 import { rows as tableRows } from "@/lib/repos/rows";
 import { PageHeader } from "@/components/AppShell";
 import { Table } from "@/components/Kit";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { parsePriceFile, sellFromCost, type PriceRow } from "@/lib/phase5";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/price-files")({
+export const Route = defineScreen("/_authenticated/price-files")({
   head: () => ({ meta: [{ title: "Wholesaler price files — Mr Trady" }] }),
   component: PriceFiles,
 });

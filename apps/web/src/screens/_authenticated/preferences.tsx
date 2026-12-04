@@ -1,9 +1,8 @@
 import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
 import { StaffCompliance } from "@/components/StaffCompliance";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@/compat/server-fn";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";
@@ -11,12 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useMe } from "@/lib/auth";
 import { NAV_ITEMS } from "@/lib/nav";
-import type { TablesUpdate } from "@/integrations/supabase/types";
-import { connectionsReady, testPush } from "@/lib/connections.functions";
+import type { TablesUpdate } from "@mrtrady/domain/database.types";
+import { connectionsReady, testPush } from "@/lib/procedures/connections";
 import { disablePush, enablePush, pushSupported } from "@/lib/push";
-import { deleteMyAccount } from "@/lib/account.functions";
+import { deleteMyAccount } from "@/lib/procedures/account";
 
-export const Route = createFileRoute("/_authenticated/preferences")({
+export const Route = defineScreen("/_authenticated/preferences")({
   head: () => ({ meta: [{ title: "My preferences — Mr Trady" }, { name: "description", content: "Your profile, alerts, start page and availability." }] }),
   component: Preferences,
 });
@@ -28,8 +27,8 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function Preferences() {
   const { data: me } = useMe();
   const qc = useQueryClient();
-  const ready = useServerFn(connectionsReady);
-  const test = useServerFn(testPush);
+  const ready = connectionsReady;
+  const test = testPush;
   const { data: cfg } = useQuery({ queryKey: [keys.connReady], queryFn: () => ready() });
   const { data: profile } = useQuery({ queryKey: [keys.myProfile], enabled: !!me, queryFn: async () => (await accountRepo.myProfile(me!.id)).data });
   const { data: prefs } = useQuery({ queryKey: [keys.prefs], enabled: !!me, queryFn: async () => (await accountRepo.myPrefs(me!.id)).data });
@@ -92,7 +91,7 @@ function Preferences() {
 }
 
 function DeleteAccount() {
-  const del = useServerFn(deleteMyAccount);
+  const del = deleteMyAccount;
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   return (
@@ -103,7 +102,7 @@ function DeleteAccount() {
         <Input className="max-w-40" placeholder="Type DELETE" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-label="Type DELETE to confirm" />
         <Button variant="destructive" disabled={confirm !== "DELETE" || busy} onClick={async () => {
           setBusy(true);
-          try { await del({ data: { confirm } }); await accountRepo.signOut(); window.location.href = "/"; }
+          try { await del({ confirm }); await accountRepo.signOut(); window.location.href = "/"; }
           catch (e) { toast.error((e as Error).message); setBusy(false); }
         }}>Delete my account</Button>
       </div>

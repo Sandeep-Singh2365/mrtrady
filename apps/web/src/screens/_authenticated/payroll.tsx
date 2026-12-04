@@ -1,20 +1,20 @@
 import { backOfficeRepo } from "@/lib/repos/backOffice";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useEffect, useState } from "react";
 import { endOfWeek, format, startOfWeek, subWeeks } from "date-fns";
 import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";
 import { Card, Table } from "@/components/Kit";
-import { downloadCsv, timesheetHours } from "@/lib/accounting";
+import { downloadCsv, timesheetHours } from "@mrtrady/domain/accounting";
 import { unwrap } from "@/lib/data";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { abaFile, awardPay, type AbaPayee } from "@/lib/phase5";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/payroll")({
+export const Route = defineScreen("/_authenticated/payroll")({
   head: () => ({ meta: [{ title: "Payroll & bank payments — Mr Trady" }] }),
   component: Payroll,
 });

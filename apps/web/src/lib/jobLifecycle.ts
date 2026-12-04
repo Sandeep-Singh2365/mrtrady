@@ -1,7 +1,7 @@
 // The job's journey (Quote → Booked → In progress → Completed → Invoiced → Paid) and the one
 // recommended next step shown as the big button on the job screen. Pure; mirrors stateMachines.ts.
-import { canTransition } from "@/lib/stateMachines";
-import type { JobStatus } from "@/lib/money";
+import { canTransition } from "@mrtrady/domain/stateMachines";
+import type { JobStatus } from "@mrtrady/domain/money";
 
 export const LIFECYCLE: { key: JobStatus; label: string; short?: string }[] = [
   { key: "quote", label: "Quote" },

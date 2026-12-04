@@ -1,14 +1,15 @@
-import { createFileRoute, useNavigate } from "@/compat/router";
+import { defineScreen, useNavigate } from "@/lib/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
-import { supabase } from "@/integrations/supabase/client";
-import { startDemoSession } from "@/lib/demo.functions";
-import { useQueryClient } from "@tanstack/react-query";
+import { auth } from "@/lib/api/auth";
+import { workspaceRepo } from "@/lib/repos/workspace";
+import { startDemoSession } from "@/lib/procedures/demo";
+import { useQueryClient } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export const Route = createFileRoute("/auth")({
+export const Route = defineScreen("/auth")({
   validateSearch: (s: Record<string, unknown>): { invite?: string; signup?: boolean } => {
     const o: { invite?: string; signup?: boolean } = {};
     if (typeof s["invite"] === "string" && /^[a-f0-9]{32}$/.test(s["invite"])) o.invite = s["invite"];
@@ -35,9 +36,9 @@ function AuthPage() {
   // After sign-in: invite → onboarding, otherwise the page the person chose in My preferences.
   const home = async () => {
     if (localStorage.getItem("mt_invite")) return "/onboarding" as "/dashboard";
-    const { data: u } = await supabase.auth.getUser();
+    const { data: u } = await auth.getUser();
     if (!u.user) return "/dashboard" as const;
-    const { data } = await supabase.from("user_preferences").select("landing").eq("user_id", u.user.id).maybeSingle();
+    const data = await workspaceRepo.landing();
     const l = data?.landing;
     return (l && /^\/[a-z0-9\-/]*$/.test(l) ? l : "/dashboard") as "/dashboard";
   };
@@ -53,14 +54,14 @@ function AuthPage() {
   const [code, setCode] = useState("");
 
   async function needsCode() {
-    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const { data } = await auth.mfa.getAuthenticatorAssuranceLevel();
     if (data?.nextLevel === "aal2" && data.currentLevel !== "aal2") {
-      const f = (await supabase.auth.mfa.listFactors()).data?.totp.find((x) => x.status === "verified");
+      const f = (await auth.mfa.listFactors()).data?.totp.find((x) => x.status === "verified");
       if (f) { setMfa(f.id); return true; }
     }
     return false;
   }
-  useEffect(() => { supabase.auth.getSession().then(({ data }) => { if (data.session) needsCode(); }); }, []);
+  useEffect(() => { auth.getSession().then(({ data }) => { if (data.session) needsCode(); }); }, []);
   // Links from the new API: Google sign-in return, email confirmation and password recovery.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -69,7 +70,7 @@ function AuthPage() {
     if (q.get("oauth_error")) { toast.error(q.get("oauth_error")!); return; }
     const token = confirm ?? magic ?? recovery;
     if (!token) return;
-    void supabase.auth.verifyOtp({ token_hash: token, type: recovery ? "recovery" : "magiclink" }).then(async ({ error }) => {
+    void auth.verifyOtp({ token_hash: token, type: recovery ? "recovery" : "magiclink" }).then(async ({ error }) => {
       if (error) { toast.error(error.message); return; }
       if (recovery) { toast.success("Signed in — set a new password below"); navigate({ to: "/security", hash: "password" }); return; }
       navigate({ to: await home() });
@@ -77,7 +78,7 @@ function AuthPage() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   async function verify(e: React.FormEvent) {
     e.preventDefault();
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: mfa!, code: code.trim() });
+    const { error } = await auth.mfa.challengeAndVerify({ factorId: mfa!, code: code.trim() });
     if (error) { toast.error("That code didn't match"); return; }
     navigate({ to: await home() });
   }
@@ -87,12 +88,12 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "in") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await auth.signInWithPassword({ email, password });
         if (error) throw error;
         if (await needsCode()) return;
         navigate({ to: await home() });
       } else {
-        const { error } = await supabase.auth.signUp({
+        const { error } = await auth.signUp({
           email,
           password,
           options: { emailRedirectTo: window.location.origin, data: { full_name: name } },
@@ -112,7 +113,7 @@ function AuthPage() {
     e.preventDefault();
     setBusy(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/auth` });
+      const { error } = await auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/auth` });
       if (error) throw error;
       setResetSent(true);
     } catch (err) {
@@ -136,10 +137,10 @@ function AuthPage() {
       const r = await startDemoSession();
       if (demoCancelled.current) return;
       if (!r.ok) throw new Error(r.error);
-      const { error } = await supabase.auth.verifyOtp({ token_hash: r.tokenHash, type: "magiclink" });
+      const { error } = await auth.verifyOtp({ token_hash: r.tokenHash, type: "magiclink" });
       if (error) throw error;
-      if (demoCancelled.current) { await supabase.auth.signOut(); return; }
-      if (r.orgId) await supabase.rpc("switch_organization", { _org: r.orgId });
+      if (demoCancelled.current) { await auth.signOut(); return; }
+      if (r.orgId) await workspaceRepo.switchOrg(r.orgId).catch(() => undefined);
       await queryClient.invalidateQueries();
       navigate({ to: "/dashboard" });
     } catch (err) {
@@ -173,7 +174,7 @@ function AuthPage() {
             <p className="text-sm text-muted-foreground">Open your authenticator app and type the 6-digit code for Mr Trady.</p>
             <Input inputMode="numeric" autoFocus maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} aria-label="6-digit code" />
             <Button className="w-full" disabled={code.trim().length !== 6}>Verify</Button>
-            <button type="button" className="w-full text-sm text-muted-foreground" onClick={async () => { await supabase.auth.signOut(); setMfa(null); }}>Use a different account</button>
+            <button type="button" className="w-full text-sm text-muted-foreground" onClick={async () => { await auth.signOut(); setMfa(null); }}>Use a different account</button>
           </form>
         ) : forgot ? (
           <form onSubmit={sendReset} className="w-full max-w-sm space-y-4">

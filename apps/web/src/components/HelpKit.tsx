@@ -1,7 +1,7 @@
 import { keys } from "@/lib/queryKeys";
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useRouterState } from "@/compat/router";
+import { useQuery } from "@/lib/query";
+import { Link, useNavigate, useRouterState } from "@/lib/navigation";
 import { HelpCircle, X } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { helpRepo } from "@/lib/repos/help";

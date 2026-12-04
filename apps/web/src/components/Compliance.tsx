@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { AlertTriangle, CloudSun, FlaskConical, ClipboardCheck, Calculator } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { fieldPlusRepo } from "@/lib/repos/fieldPlus";

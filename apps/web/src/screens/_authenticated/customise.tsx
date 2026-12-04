@@ -1,7 +1,7 @@
 import { keys } from "@/lib/queryKeys";
 import { fieldPlusRepo } from "@/lib/repos/fieldPlus";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { ArrowDown, ArrowUp } from "lucide-react";
@@ -20,9 +20,9 @@ import { CustomRolesManager, useCustomRoles } from "@/components/CustomRoles";
 import { CUSTOM_FIELD_ENTITIES } from "@/components/CustomFields";
 import { useFeatures } from "@/lib/features";
 import { NAV_ITEMS } from "@/lib/nav";
-import type { TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesUpdate } from "@mrtrady/domain/database.types";
 
-export const Route = createFileRoute("/_authenticated/customise")({
+export const Route = defineScreen("/_authenticated/customise")({
   head: () => ({ meta: [{ title: "Customise — Mr Trady" }, { name: "description", content: "Tailor lists, fields, permissions, templates and menus for your business." }] }),
   component: Customise,
 });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@/compat/router";
+import { defineScreen, Link } from "@/lib/navigation";
 import { Lock, Search } from "lucide-react";
 import { PageHeader } from "@/components/AppShell";
 import { NAV_GROUPS, NAV_HINTS, NAV_ITEMS, PRIMARY_NAV } from "@/lib/nav";
@@ -7,7 +7,7 @@ import { iconFor } from "@/components/navIcons";
 import { useFeatures } from "@/lib/features";
 import { useMe } from "@/lib/auth";
 
-export const Route = createFileRoute("/_authenticated/manage")({
+export const Route = defineScreen("/_authenticated/manage")({
   head: () => ({ meta: [
     { title: "Settings & tools — Mr Trady" },
     { name: "description", content: "Every Mr Trady tool and setting in one place: price list, stock, forms, team, accounting, integrations and business details." },

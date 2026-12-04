@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "@/compat/router";
+import { Link, useNavigate } from "@/lib/navigation";
 import { useDraftList } from "@/lib/useDraft";
 import { Briefcase, Clock, FileText, PenLine, Plus, Receipt, UserPlus, X } from "lucide-react";
 import { cn } from "@/lib/utils";

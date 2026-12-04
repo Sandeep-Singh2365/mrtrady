@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@/compat/router";
+import { useQuery, useQueryClient } from "@/lib/query";
+import { defineScreen } from "@/lib/navigation";
 import { keys } from "@/lib/queryKeys";
 import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/Modal";
-import { money, today } from "@/lib/money";
+import { money, today } from "@mrtrady/domain/money";
 import { progressClaim } from "@/lib/phase5";
 import { toast } from "@/lib/toast";
 import { Gantt, ProgressClaims } from "@/components/Gantt";
@@ -17,7 +17,7 @@ import { ClientPicker } from "@/components/ClientPicker";
 import { projectsRepo } from "@/lib/repos/projects";
 import { workflows } from "@/lib/repos/workflows";
 
-export const Route = createFileRoute("/_authenticated/projects")({ head: () => ({ meta: [{ title: "Projects — Mr Trady" }] }), component: ProjectsPage });
+export const Route = defineScreen("/_authenticated/projects")({ head: () => ({ meta: [{ title: "Projects — Mr Trady" }] }), component: ProjectsPage });
 type Stage = { id: string; name: string; cost_centre: string | null; value: number; budget: number; actual: number; pct_complete: number; start_date: string | null; end_date: string | null; sort: number };
 
 function ProjectsPage() {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resolvePerm } from "./permissions";
 import { clashes, criticalPath, moveTask, slip } from "./gantt";
-import { mrr } from "./saas";
+import { mrr } from "@mrtrady/domain/saas";
 
 describe("permissions", () => {
   it("owner and admin always allowed", () => {
@@ -49,7 +49,7 @@ describe("demo businesses", () => {
   });
 });
 
-import { toXeroInvoice, toQboInvoice, toMyobInvoice } from "./syncMap";
+import { toXeroInvoice, toQboInvoice, toMyobInvoice } from "@mrtrady/domain/syncMap";
 describe("accounting sync mapping", () => {
   const inv = { id: "abcdef12-0000", invoice_no: 42, issue_date: "2026-10-01", due_date: "2026-10-15", tax_rate: 10, discount: 10, prefix: "INV-" };
   const lines = [{ description: "Labour", qty: 2, unit_price: 100 }];
@@ -69,7 +69,7 @@ describe("accounting sync mapping", () => {
   });
 });
 
-import { terminalChargeError } from "./accounting";
+import { terminalChargeError } from "@mrtrady/domain/accounting";
 describe("card terminal charge limits", () => {
   it("allows charging exactly the amount owed", () => expect(terminalChargeError(110, 110)).toBeNull());
   it("refuses charging more than is owed", () => expect(terminalChargeError(110.01, 110)).not.toBeNull());

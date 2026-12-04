@@ -1,6 +1,6 @@
 import { keys } from "@/lib/queryKeys";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@/lib/query";
+import { workspaceRepo } from "@/lib/repos/workspace";
 import { useMe } from "./auth";
 import { cheapestPlanWith, featureForPath, type FeatureRow } from "./entitlements";
 
@@ -10,12 +10,8 @@ export function useCatalog() {
     queryKey: [keys.catalogPlans],
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const [p, f, pf] = await Promise.all([
-        supabase.from("plans").select("*").order("sort"),
-        supabase.from("features").select("key,name,description,routes,sort").order("sort"),
-        supabase.from("plan_features").select("plan_id,feature_key"),
-      ]);
-      return { plans: p.data ?? [], features: (f.data ?? []) as (FeatureRow & { description: string | null; sort: number })[], planFeatures: pf.data ?? [] };
+      const c = await workspaceRepo.catalog();
+      return { plans: c.plans, features: c.features as (FeatureRow & { description: string | null; sort: number })[], planFeatures: c.planFeatures };
     },
   });
 }
@@ -28,11 +24,7 @@ export function useFeatures() {
     queryKey: [keys.myFeatures, me?.orgId],
     enabled: !!me?.orgId,
     staleTime: 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("my_features");
-      if (error) throw error;
-      return new Set(((data ?? []) as unknown as (string | { my_features: string })[]).map((x) => (typeof x === "string" ? x : x.my_features)));
-    },
+    queryFn: async () => new Set(await workspaceRepo.myFeatures()),
   });
   const features = cat?.features ?? [];
   const has = (key: string) => (isLoading || !mine ? true : mine.has(key));

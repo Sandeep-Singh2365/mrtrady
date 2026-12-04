@@ -1,0 +1,14 @@
+{
+  // Emits .d.ts for the API modules (repositories and procedures) so the web app gets exact argument and return
+  // types without type-checking or bundling server code. Run from the repo root: node scripts/gen-contracts.mjs
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "outDir": ".contracts",
+    "rootDir": "src",
+    "noCheck": true
+  },
+  "include": ["src/modules/**/*.repository.ts", "src/modules/**/*.procedures.ts"]
+}

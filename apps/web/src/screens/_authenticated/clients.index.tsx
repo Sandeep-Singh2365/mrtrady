@@ -3,14 +3,14 @@ import { keys } from "@/lib/queryKeys";
 import { SavedFilters } from "@/components/SavedFilters";
 import { Pager } from "@/components/Pager";
 import { ContactActions } from "@/components/ContactActions";
-import { createFileRoute, Link, useNavigate } from "@/compat/router";
-import { useQueryClient } from "@tanstack/react-query";
+import { defineScreen, Link, useNavigate } from "@/lib/navigation";
+import { useQueryClient } from "@/lib/query";
 import { useState, useEffect } from "react";
 import { useDraft } from "@/lib/useDraft";
 import { AddressInput } from "@/components/AddressInput";
 import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 import { usePagedQuery } from "@/lib/use-paged-query";
 import { FirstRecord, ListState } from "@/components/ListState";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ import { BulkBar, SelectBox, useSelection } from "@/components/Bulk";
 import { TagChips, TagFilter } from "@/components/Tags";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-export const Route = createFileRoute("/_authenticated/clients/")({
+export const Route = defineScreen("/_authenticated/clients/")({
   validateSearch: (s: Record<string, unknown>): { new?: boolean | undefined } => ({ new: s["new"] === true || s["new"] === "true" ? true : undefined }),
   head: () => ({ meta: [{ title: "Clients — Mr Trady" }, { name: "description", content: "Manage client contacts and sites in Mr Trady." }, { property: "og:title", content: "Clients — Mr Trady" }, { property: "og:description", content: "Manage client contacts and sites." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Clients,

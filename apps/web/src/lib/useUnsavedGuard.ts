@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useBlocker } from "@/compat/router";
+import { useBlocker } from "@/lib/navigation";
 
 /** Warn before leaving a screen with unsaved changes (tab close, refresh and in-app navigation). */
 export function useUnsavedGuard(dirty: boolean, message = "You have unsaved changes. Discard them?") {

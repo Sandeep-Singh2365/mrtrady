@@ -1,15 +1,14 @@
 import { keys } from "@/lib/queryKeys";
 import { orgPath } from "@/lib/data";
 import { useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@/compat/server-fn";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
 import { Mic, ShieldCheck, Square } from "lucide-react";
 import { safetyRepo, storageRepo } from "@/lib/repos/fieldWork";
 import { unwrap } from "@/lib/data";
 import { TAKE5, safetyPassed } from "@/lib/phase5";
-import { transcribeMemo } from "@/lib/voice.functions";
+import { transcribeMemo } from "@/lib/procedures/voice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -83,7 +82,7 @@ export function PreStartSignoff({ jobId, defaultTerms }: { jobId: string; defaul
 
 export function VoiceMemos({ jobId }: { jobId: string }) {
   const qc = useQueryClient();
-  const transcribe = useServerFn(transcribeMemo);
+  const transcribe = transcribeMemo;
   const rec = useRef<MediaRecorder | null>(null);
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -103,7 +102,7 @@ export function VoiceMemos({ jobId }: { jobId: string }) {
         if (up.error) { setBusy(false); { toast.error(up.error.message); return; } }
         const { data: m } = await safetyRepo.addMemo({ job_id: jobId, path });
         if (m) {
-          const res = await transcribe({ data: { memoId: m.id } });
+          const res = await transcribe({ memoId: m.id });
           if (!res.ok) toast.error(res.reason); else toast.success("Memo typed out");
         }
         setBusy(false); qc.invalidateQueries({ queryKey: [keys.memos, jobId] });

@@ -1,8 +1,8 @@
 import { keys } from "@/lib/queryKeys";
 import { orgPath } from "@/lib/data";
 import { TagPicker } from "@/components/Tags";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@/compat/router";
+import { useQuery, useQueryClient } from "@/lib/query";
+import { useNavigate } from "@/lib/navigation";
 import { useRef, useState } from "react";
 import { toast } from "@/lib/toast";
 import { Navigation, Paperclip, Copy, Pencil } from "lucide-react";
@@ -10,9 +10,8 @@ import { attachmentsRepo, jobDetailRepo, materialsRepo, storageRepo } from "@/li
 import { saveOrQueue } from "@/lib/offline";
 import { unwrap, useItems, signedUrl } from "@/lib/data";
 import { AUTO_BADGES, BADGES } from "@/lib/badges";
-import { money } from "@/lib/money";
-import { sendOnMyWay } from "@/lib/messaging.functions";
-import { useServerFn } from "@/compat/server-fn";
+import { money } from "@mrtrady/domain/money";
+import { sendOnMyWay } from "@/lib/procedures/messaging";
 import { Del, ShareLink } from "@/components/Kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,7 +33,7 @@ export function useMyPermissions(userId: string | undefined, isOffice: boolean) 
 /** Queue, badges, tags, on-my-way and duplicate controls shown at the top of a job. */
 export function JobMeta({ job, isOffice, onChange }: { job: JobLite; isOffice: boolean; onChange: () => void }) {
   const navigate = useNavigate();
-  const omw = useServerFn(sendOnMyWay);
+  const omw = sendOnMyWay;
   const [eta, setEta] = useState(20);
   const { data: queues = [] } = useQuery({ queryKey: [keys.queues], queryFn: async () => unwrap(await jobDetailRepo.queues()) });
   const set = async (patch: Partial<Pick<JobLite, "queue_id" | "badges" | "tags" | "category">>) => { const { error } = await jobDetailRepo.update(job.id, patch); if (error) toast.error(error.message); onChange(); };
@@ -48,7 +47,7 @@ export function JobMeta({ job, isOffice, onChange }: { job: JobLite; isOffice: b
   }
   async function onMyWay() {
     try {
-      const r = await omw({ data: { jobId: job.id, eta } });
+      const r = await omw({ jobId: job.id, eta });
       toast.success(r.delivered ? "Client notified" : r.reason === "not_configured" ? "Saved — text will send once SMS is connected" : `Saved — ${r.reason}`);
       onChange();
     } catch (e) { toast.error((e as Error).message); }

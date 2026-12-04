@@ -1,13 +1,5 @@
-import { supabase } from "@/integrations/supabase/client";
-import { unwrap } from "@/lib/data";
+// timesheets: runs on the API (apps/api/src/modules/timesheets/timesheets.repository.ts); this file is the typed browser side.
+import { remote } from "@/lib/api/rpc";
+import type * as Server from "@/lib/api/contracts/modules/timesheets/timesheets.repository";
 
-export const timesheetsRepo = {
-  async open(userId: string) {
-    return (await supabase.from("timesheets").select("*").eq("user_id", userId).is("clock_out", null).order("clock_in", { ascending: false }).limit(1)).data?.[0] ?? null;
-  },
-  async clock(userId: string, openId: string | null, kind = "work") {
-    const r = openId ? await supabase.from("timesheets").update({ clock_out: new Date().toISOString() }).eq("id", openId) : await supabase.from("timesheets").insert({ user_id: userId, kind });
-    if (r.error) throw new Error(r.error.message);
-  },
-  addBreak: async (id: string, minutes: number) => unwrap(await supabase.from("timesheets").update({ break_minutes: minutes }).eq("id", id)),
-};
+export const timesheetsRepo = remote<typeof Server.timesheetsRepo>("timesheets");

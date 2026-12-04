@@ -1,13 +1,13 @@
 import { businessRepo } from "@/lib/repos/business";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, useNavigate } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen, useNavigate } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { PageHeader } from "@/components/AppShell";
 import { switchOrg } from "@/lib/auth";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/_authenticated/group")({
+export const Route = defineScreen("/_authenticated/group")({
   head: () => ({ meta: [{ title: "All my businesses — Mr Trady" }] }),
   component: Group,
 });

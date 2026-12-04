@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { canTransition, nextStatuses } from "./stateMachines";
-import { nextStatuses as suggestedJobMoves, type JobStatus } from "./money";
-import { isConflict } from "./offline-rules";
+import { canTransition, nextStatuses } from "@mrtrady/domain/stateMachines";
+import { nextStatuses as suggestedJobMoves, type JobStatus } from "@mrtrady/domain/money";
+import { isConflict } from "@mrtrady/domain/offline-rules";
 import { resolvePerm } from "./permissions";
 import { DOCUMENTS, TAX_RULES } from "./documents";
 import { fieldType } from "./fieldTypes";
@@ -85,6 +85,6 @@ describe("architecture guards", () => {
   });
   it("custom fields and pickers use repositories, not the database client", () => {
     for (const f of ["src/components/CustomFields.tsx", "src/components/ClientPicker.tsx", "src/lib/documents.ts", "src/lib/fieldTypes.tsx"])
-      expect(readFileSync(f, "utf8")).not.toMatch(/integrations\/supabase\/client/);
+      expect(readFileSync(f, "utf8")).not.toMatch(/@\/lib\/api\/(http|rpc)|\.from\(\s*["'][a-z_]+["']/);
   });
 });

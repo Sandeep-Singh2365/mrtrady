@@ -4,7 +4,7 @@ Job management for Australian trade businesses (quotes, scheduling, dispatch, in
 
 | Part | Tech | Folder |
 |---|---|---|
-| Web app (office + marketing + customer pages) | Next.js 16, React 19, Tailwind 4, shadcn/ui, TanStack Query | `apps/web` |
+| Web app (office + marketing + customer pages) | Next.js 16, React 19, Tailwind 4, shadcn/ui, own query cache (`@/lib/query`) | `apps/web` |
 | API (auth, data gateway, files, server functions, webhooks, scheduler) | NestJS 11 + PostgREST | `apps/api` |
 | Database (multi-tenant, row-level security) | PostgreSQL 17 on Neon | `db/` |
 

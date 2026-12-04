@@ -1,7 +1,7 @@
 import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useEffect, useRef, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/lib/toast";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SupportAccess } from "@/components/SupportAccess";
 
-export const Route = createFileRoute("/_authenticated/security")({
+export const Route = defineScreen("/_authenticated/security")({
   head: () => ({ meta: [{ title: "Security — Mr Trady" }] }),
   component: Security,
 });

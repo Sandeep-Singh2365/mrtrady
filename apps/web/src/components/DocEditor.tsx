@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { documentStrategy, type DocumentType } from "@/lib/documents";
-import { discountFrom, money, type DiscountMode } from "@/lib/money";
+import { discountFrom, money, type DiscountMode } from "@mrtrady/domain/money";
 import { DiscountInput } from "@/components/PricingTotals";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/lib/toast";
 import type { DocumentLine } from "@/lib/repos/workflows";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { itemsRepo, type PriceItem } from "@/lib/repos/items";
 import { useDraft } from "@/lib/useDraft";
 import { keys } from "@/lib/queryKeys";

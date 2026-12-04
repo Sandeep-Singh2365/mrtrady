@@ -1,11 +1,11 @@
 import { businessRepo } from "@/lib/repos/business";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, Link } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { defineScreen, Link } from "@/lib/navigation";
+import { useQuery } from "@/lib/query";
 import { z } from "zod";
 import { PageHeader } from "@/components/AppShell";
 
-export const Route = createFileRoute("/_authenticated/search")({
+export const Route = defineScreen("/_authenticated/search")({
   validateSearch: z.object({ q: z.string().optional() }),
   head: () => ({ meta: [{ title: "Search — Mr Trady" }] }),
   component: Search,

@@ -4,12 +4,12 @@ import { CustomFields } from "@/components/CustomFields";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage, searchTerm } from "@/lib/paging";
-import { createFileRoute } from "@/compat/router";
-import { useQueryClient } from "@tanstack/react-query";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
+import { defineScreen } from "@/lib/navigation";
+import { useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
-import type { TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesUpdate } from "@mrtrady/domain/database.types";
 import { PageHeader } from "@/components/AppShell";
 import { useItems } from "@/lib/data";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Star } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/items")({
+export const Route = defineScreen("/_authenticated/items")({
   head: () => ({ meta: [{ title: "Price list — Mr Trady" }, { name: "description", content: "Manage items for your trade business in Mr Trady." }, { property: "og:title", content: "Price list — Mr Trady" }, { property: "og:description", content: "Manage items for your trade business." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Items,
 });

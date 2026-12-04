@@ -3,14 +3,14 @@ import { CustomFields } from "@/components/CustomFields";
 import { DivisionPicker } from "@/components/DivisionPicker";
 import { PdfForms } from "@/components/PdfForms";
 import { orgPath } from "@/lib/data";
-import { createFileRoute, Link, useNavigate } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen, Link, useNavigate } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format, formatDistanceStrict } from "date-fns";
 import { toast } from "@/lib/toast";
 import { Camera, MapPin, Phone, Play, Square } from "lucide-react";
 import { saveOrQueue } from "@/lib/offline";
-import type { TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesUpdate } from "@mrtrady/domain/database.types";
 import { PageHeader, StatusPill } from "@/components/AppShell";
 import { SendButton } from "@/components/SendDocument";
 import { JobScheduleActions } from "@/components/JobSchedule";
@@ -21,7 +21,7 @@ import { useMe } from "@/lib/auth";
 import { workflows } from "@/lib/repos/workflows";
 import { cachedRead } from "@/lib/offline-cache";
 import { invalidateFor, keys } from "@/lib/queryKeys";
-import { nextStatuses, STATUS_LABEL, type JobStatus } from "@/lib/money";
+import { nextStatuses, STATUS_LABEL, type JobStatus } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { JobCosts, JobForms, JobRecurring } from "@/components/JobExtras";
 import { ShareLink } from "@/components/Kit";
@@ -44,7 +44,7 @@ import { materialsRepo } from "@/lib/repos/fieldWork";
 import { ServicesPricingCard } from "@/components/ServicesPricing";
 import { NoteBadge, QuickNote } from "@/components/QuickNote";
 
-export const Route = createFileRoute("/_authenticated/jobs/$id")({
+export const Route = defineScreen("/_authenticated/jobs/$id")({
   head: () => ({ meta: [{ title: "Job — Mr Trady" }] }),
   component: JobPage,
 });

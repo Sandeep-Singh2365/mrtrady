@@ -5,13 +5,13 @@ import { keys } from "@/lib/queryKeys";
 import { SavedFilters } from "@/components/SavedFilters";
 import { ContactActions } from "@/components/ContactActions";
 import { MicButton } from "@/components/MicButton";
-import { createFileRoute, Link, useNavigate } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen, Link, useNavigate } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { jobFormsRepo } from "@/lib/repos/fieldWork";
 import { useState } from "react";
 import { useDraft } from "@/lib/useDraft";
 import { AddressInput } from "@/components/AddressInput";
-import { nextSort, parseSort, sortParam, WHEN_LABEL, type When } from "@/lib/quickRanges";
+import { nextSort, parseSort, sortParam, WHEN_LABEL, type When } from "@mrtrady/domain/quickRanges";
 import { SortHeader, WhenChips } from "@/components/SortHeader";
 import { JobsCalendarView, JobsMapView } from "@/components/JobsViews";
 import { format } from "date-fns";
@@ -23,7 +23,7 @@ import { jobServicesRepo, type ServiceLine } from "@/lib/repos/jobServices";
 import { ServicePicker } from "@/components/ServicePicker";
 import { DiscountInput, TotalsRows } from "@/components/PricingTotals";
 import { Trash2 } from "lucide-react";
-import { JOB_STATUSES, STATUS_LABEL, money, pricingSummary, type DiscountMode, type JobStatus } from "@/lib/money";
+import { JOB_STATUSES, STATUS_LABEL, money, pricingSummary, type DiscountMode, type JobStatus } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,14 +31,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { BulkBar, SelectBox, useSelection } from "@/components/Bulk";
 import { TagChips, TagFilter } from "@/components/Tags";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 import { usePagedQuery } from "@/lib/use-paged-query";
 import { FirstRecord, ListState } from "@/components/ListState";
 import { clientsRepo } from "@/lib/repos/clients";
 import { schedulePresets, toLocalInput } from "@/lib/schedulePresets";
 import { Pager } from "@/components/Pager";
 
-export const Route = createFileRoute("/_authenticated/jobs/")({
+export const Route = defineScreen("/_authenticated/jobs/")({
   validateSearch: (s: Record<string, unknown>): { status?: string | undefined; q?: string | undefined; new?: boolean | undefined; when?: When | undefined; sort?: string | undefined; view?: "list" | "calendar" | "map" | undefined } => ({
     when: (Object.keys(WHEN_LABEL) as When[]).includes(s["when"] as When) ? (s["when"] as When) : undefined,
     sort: typeof s["sort"] === "string" ? (s["sort"] as string) : undefined,

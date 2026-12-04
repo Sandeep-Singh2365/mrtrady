@@ -1,9 +1,5 @@
-import { supabase } from "@/integrations/supabase/client";
-import { unwrap } from "@/lib/data";
-import type { Json } from "@/integrations/supabase/types";
+// filters: runs on the API (apps/api/src/modules/filters/filters.repository.ts); this file is the typed browser side.
+import { remote } from "@/lib/api/rpc";
+import type * as Server from "@/lib/api/contracts/modules/filters/filters.repository";
 
-export const filtersRepo = {
-  list: async (list: string) => unwrap(await supabase.from("saved_filters").select("*").eq("list", list).order("created_at")),
-  create: async (list: string, name: string, params: Record<string, unknown>) => unwrap(await supabase.from("saved_filters").insert({ list, name, params: params as Json })),
-  remove: async (id: string) => unwrap(await supabase.from("saved_filters").delete().eq("id", id)),
-};
+export const filtersRepo = remote<typeof Server.filtersRepo>("filters");

@@ -1,18 +1,19 @@
-// Status changes for any record go through here so the allowed-moves table is never bypassed by a screen.
-import { supabase } from "@/integrations/supabase/client";
-import { canTransition, type DocKind } from "@/lib/stateMachines";
+// Status changes for any record go through the API (apps/api/src/modules/status) so the allowed-moves table is
+// never bypassed by a screen.
+import { remote } from "@/lib/api/rpc";
+import type * as Server from "@/lib/api/contracts/modules/status/status.repository";
+import type { DocKind } from "@mrtrady/domain/stateMachines";
+import { StatusError } from "@mrtrady/domain/statusGuard";
 
-const TABLE: Record<DocKind, "jobs" | "quotes" | "invoices" | "purchase_orders" | "subcontractor_bills" | "contracts" | "service_plans" | "campaigns"> = {
-  job: "jobs", quote: "quotes", invoice: "invoices", purchase_order: "purchase_orders", subcontractor_bill: "subcontractor_bills", contract: "contracts", service_plan: "service_plans", campaign: "campaigns",
-};
-
-export class StatusError extends Error {}
+export { StatusError };
+const api = remote<typeof Server.statusRepo>("status");
 
 /** Move a record to a new status (plus extra fields) only if the move is allowed. */
 export async function moveStatus(kind: DocKind, id: string, from: string, to: string, extra: Record<string, unknown> = {}) {
-  if (!canTransition(kind, from, to)) throw new StatusError(`Can't change from ${from.replace("_", " ")} to ${to.replace("_", " ")}`);
-  // eq("status", from) makes the update a compare-and-set: a stale screen can't overwrite someone else's change.
-  const { data, error } = await supabase.from(TABLE[kind]).update({ ...extra, status: to } as never).eq("id", id).eq("status", from as never).select("id");
-  if (error) throw new Error(error.message);
-  if (!data?.length) throw new StatusError("Someone else changed this record — refresh and try again");
+  try {
+    await api.move(kind, id, from, to, extra);
+  } catch (e) {
+    if ((e as Error).name === "StatusError") throw new StatusError((e as Error).message);
+    throw e;
+  }
 }

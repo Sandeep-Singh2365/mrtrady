@@ -6,16 +6,16 @@ import { TagPicker } from "@/components/Tags";
 import { ContactActions } from "@/components/ContactActions";
 import { CopyButton } from "@/components/FieldBar";
 import { BillToPicker } from "@/components/BillToPicker";
-import { createFileRoute, Link } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen, Link } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
-import type { TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesUpdate } from "@mrtrady/domain/database.types";
 import { PageHeader, StatusPill } from "@/components/AppShell";
 import { ShareLink } from "@/components/Kit";
 import { unwrap } from "@/lib/data";
-import { STATUS_LABEL, type JobStatus } from "@/lib/money";
+import { STATUS_LABEL, type JobStatus } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,10 +23,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { NewJobDialog } from "./jobs.index";
 import { ClientAssets, ClientContacts, ClientTimeline } from "@/components/ClientPhase4";
 import { Attachments } from "@/components/JobPhase4";
-import { useServerFn } from "@/compat/server-fn";
-import { officeHubLink } from "@/lib/hub.functions";
+import { officeHubLink } from "@/lib/procedures/hub";
 
-export const Route = createFileRoute("/_authenticated/clients/$id")({
+export const Route = defineScreen("/_authenticated/clients/$id")({
   head: () => ({ meta: [{ title: "Client — Mr Trady" }] }),
   component: ClientPage,
 });
@@ -37,7 +36,7 @@ function ClientPage() {
   const [newJob, setNewJob] = useState(false);
   const [site, setSite] = useState({ label: "", address: "" });
   const { data } = useQuery({
-    queryKey: [keys.client, id],
+    queryKey: [keys.client, id, "page"], // own suffix: ClientPicker caches ["client", id] in a different shape
     queryFn: async () => {
       return accountRepo.clientDetail(id);
     },
@@ -152,6 +151,6 @@ function ClientPage() {
 }
 
 function HubLinkButton({ clientId }: { clientId: string }) {
-  const make = useServerFn(officeHubLink);
-  return <Button variant="outline" onClick={async () => { try { const r = await make({ data: { clientId } }); await navigator.clipboard.writeText(r.link); toast.success("Client Hub sign-in link copied (works once, 7 days)"); } catch (e) { toast.error((e as Error).message); } }}>Copy Client Hub link</Button>;
+  const make = officeHubLink;
+  return <Button variant="outline" onClick={async () => { try { const r = await make({ clientId }); await navigator.clipboard.writeText(r.link); toast.success("Client Hub sign-in link copied (works once, 7 days)"); } catch (e) { toast.error((e as Error).message); } }}>Copy Client Hub link</Button>;
 }

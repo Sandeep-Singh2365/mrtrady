@@ -1,11 +1,11 @@
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery } from "@/lib/query";
 import { addMinutes, format, formatDistanceToNow } from "date-fns";
-import { getTracking } from "@/lib/public.functions";
+import { getTracking } from "@/lib/procedures/public";
 import { distanceKm, liveEtaMinutes } from "@/lib/location";
 
-export const Route = createFileRoute("/track/$token")({
+export const Route = defineScreen("/track/$token")({
   head: () => ({
     meta: [
       { title: "Track your technician — Mr Trady" },
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/track/$token")({
 
 function Track() {
   const { token } = Route.useParams();
-  const { data, isLoading } = useQuery({ queryKey: [keys.track, token], queryFn: () => getTracking({ data: { token } }), refetchInterval: 15000 });
+  const { data, isLoading } = useQuery({ queryKey: [keys.track, token], queryFn: () => getTracking({ token }), refetchInterval: 15000 });
   if (isLoading) return <div className="p-10 text-center text-muted-foreground">Loading…</div>;
   if (!data) return <div className="p-10 text-center">This tracking link is not valid.</div>;
   const km = data.loc && data.site ? distanceKm(data.loc, data.site) : null;

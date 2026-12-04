@@ -1,14 +1,14 @@
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, Link } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { defineScreen, Link } from "@/lib/navigation";
+import { useQuery } from "@/lib/query";
 import { useState } from "react";
 import { publicPlansRepo } from "@/lib/repos/plans";
 import { CTA, Hero, MarketingLayout, meta } from "@/components/Marketing";
-import { subscriptionPrice, type Plan } from "@/lib/saas";
+import { subscriptionPrice, type Plan } from "@mrtrady/domain/saas";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/pricing")({
+export const Route = defineScreen("/pricing")({
   head: () => meta("Pricing — Mr Trady", "Simple plans for trade businesses: Starter, Pro and Business. Monthly or yearly with 2 months free. 14-day free trial, no card needed."),
   component: Pricing,
 });

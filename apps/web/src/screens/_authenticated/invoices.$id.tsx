@@ -1,8 +1,8 @@
 import { keys } from "@/lib/queryKeys";
 import { workflows } from "@/lib/repos/workflows";
 import { CustomFields, CustomFieldsPrint } from "@/components/CustomFields";
-import { createFileRoute, Link } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen, Link } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { documentDetailRepo } from "@/lib/repos/settingsAdmin";
 import { useDocumentContext, useInvoiceDetail } from "@/components/containers/documentDetail";
 import { rows } from "@/lib/repos/rows";
@@ -10,17 +10,17 @@ import { PageHeader, StatusPill } from "@/components/AppShell";
 import { DocEditor } from "@/components/DocEditor";
 import { logActivity, unwrap, useSettings } from "@/lib/data";
 import { toast } from "@/lib/toast";
-import { canTransition } from "@/lib/stateMachines";
+import { canTransition } from "@mrtrady/domain/stateMachines";
 import { Button } from "@/components/ui/button";
 import { InvoicePayments } from "@/components/InvoicePayments";
 import { TerminalPay } from "@/components/TerminalPay";
 import { TapToPay } from "@/components/TapToPay";
-import { invoiceBalance as termBal } from "@/lib/accounting";
+import { invoiceBalance as termBal } from "@mrtrady/domain/accounting";
 import { ShareLink } from "@/components/Kit";
 import { SendButton } from "@/components/SendDocument";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 
-export const Route = createFileRoute("/_authenticated/invoices/$id")({
+export const Route = defineScreen("/_authenticated/invoices/$id")({
   head: () => ({ meta: [{ title: "Invoice — Mr Trady" }] }),
   component: InvoicePage,
 });

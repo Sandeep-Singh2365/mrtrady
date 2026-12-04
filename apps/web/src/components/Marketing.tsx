@@ -1,7 +1,7 @@
 import { keys } from "@/lib/queryKeys";
-import { useQuery as useQueryCompany } from "@tanstack/react-query";
+import { useQuery as useQueryCompany } from "@/lib/query";
 import { platformPublicRepo } from "@/lib/repos/session";
-import { Link } from "@/compat/router";
+import { Link } from "@/lib/navigation";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";

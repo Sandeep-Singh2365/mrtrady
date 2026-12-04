@@ -1,23 +1,23 @@
 import { listsRepo } from "@/lib/repos/lists";
 import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@/compat/router";
+import { useQuery, useQueryClient } from "@/lib/query";
+import { defineScreen, Link } from "@/lib/navigation";
 import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/Modal";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { unwrap } from "@/lib/data";
 import { toast } from "@/lib/toast";
 import { JobPicker } from "@/components/ClientPicker";
 import { workflows, type DocumentLine } from "@/lib/repos/workflows";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 import { Pager } from "@/components/Pager";
 import { MobileRow } from "@/components/MobileTable";
 
-export const Route = createFileRoute("/_authenticated/purchase-orders")({
+export const Route = defineScreen("/_authenticated/purchase-orders")({
   head: () => ({ meta: [{ title: "Purchase orders — Mr Trady" }] }),
   component: PurchaseOrders,
 });

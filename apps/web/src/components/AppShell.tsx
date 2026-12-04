@@ -1,8 +1,8 @@
 import { ReadOnlyGuard, WriteActions } from "@/components/ReadOnlyGuard";
 import { keys } from "@/lib/queryKeys";
 import { useStackLabels } from "@/lib/stackLabels";
-import { Link, Outlet, useNavigate, useRouter, useRouterState } from "@/compat/router";
-import { useQueryClient } from "@tanstack/react-query";
+import { Link, Outlet, useNavigate, useRouter, useRouterState } from "@/lib/navigation";
+import { useQueryClient } from "@/lib/query";
 import {
   LayoutDashboard,
   Briefcase,
@@ -73,7 +73,7 @@ import { CommandMenu, ThemeToggle, useSavedTheme } from "@/components/CommandMen
 import { registerOfflineSupport, listenForOutboxSync } from "@/lib/pwa";
 import { replayOutbox } from "@/lib/offline";
 import { useSettings } from "@/lib/data";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@/lib/query";
 import { formatDistanceToNow } from "date-fns";
 import { useState, type ReactNode } from "react";
 import { sessionRepo } from "@/lib/repos/session";

@@ -1,10 +1,10 @@
 import { keys } from "@/lib/queryKeys";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { plansRepo } from "@/lib/repos/plans";
 import { workflows } from "@/lib/repos/workflows";
-import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
+import type { Tables, TablesUpdate } from "@mrtrady/domain/database.types";
 import { useCatalog } from "@/lib/features";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

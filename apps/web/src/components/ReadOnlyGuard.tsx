@@ -1,4 +1,4 @@
-import { Link } from "@/compat/router";
+import { Link } from "@/lib/navigation";
 import { useEffect, useState, type ReactNode, type SyntheticEvent } from "react";
 import { Lock } from "lucide-react";
 import { useMe } from "@/lib/auth";

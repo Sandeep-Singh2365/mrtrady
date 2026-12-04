@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@/lib/query";
 import { Wand2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { useStaff } from "@/lib/data";

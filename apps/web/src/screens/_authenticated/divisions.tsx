@@ -1,17 +1,17 @@
 import { rows } from "@/lib/repos/rows";
 import { businessRepo } from "@/lib/repos/business";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
-import type { TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesUpdate } from "@mrtrady/domain/database.types";
 import { PageHeader } from "@/components/AppShell";
 import { useMe } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/divisions")({
+export const Route = defineScreen("/_authenticated/divisions")({
   head: () => ({ meta: [{ title: "Divisions & brands — Mr Trady" }] }),
   component: Divisions,
 });

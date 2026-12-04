@@ -1,5 +1,5 @@
 import { toast } from "@/lib/toast";
-import { supabase } from "@/integrations/supabase/client";
+import { workspaceRepo } from "@/lib/repos/workspace";
 
 type Clash = { id: string; job_no: number; title: string; start: string };
 
@@ -15,7 +15,7 @@ export function clashMessage(clashes: Clash[]) {
  */
 export async function rescheduleJob(o: { jobId: string; start: Date | null; end?: Date | null; assignee: string | null; notify?: boolean; force?: boolean; quiet?: boolean }): Promise<boolean> {
   const args = { _job: o.jobId, _start: o.start?.toISOString() ?? null, _end: o.end?.toISOString() ?? null, _assignee: o.assignee, _notify: !!o.notify, _force: !!o.force };
-  const { data, error } = await supabase.rpc("reschedule_job", args as never);
+  const { data, error } = await workspaceRepo.reschedule(args);
   if (error) { toast.error(error.message); return false; }
   const r = data as { ok: boolean; clashes: Clash[] };
   if (!r.ok) {

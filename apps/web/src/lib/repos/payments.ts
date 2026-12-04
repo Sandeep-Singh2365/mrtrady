@@ -1,8 +1,5 @@
-import { supabase } from "@/integrations/supabase/client";
-import { unwrap } from "@/lib/data";
+// payments: runs on the API (apps/api/src/modules/payments/payments.repository.ts); this file is the typed browser side.
+import { remote } from "@/lib/api/rpc";
+import type * as Server from "@/lib/api/contracts/modules/payments/payments.repository";
 
-export const paymentsRepo = {
-  removePayment: async (id: string) => unwrap(await supabase.from("payments").delete().eq("id", id)),
-  removeCredit: async (id: string) => unwrap(await supabase.from("credit_notes").delete().eq("id", id)),
-  addCredit: async (invoiceId: string, amount: number, reason: string) => unwrap(await supabase.from("credit_notes").insert({ invoice_id: invoiceId, amount, reason: reason || null })),
-};
+export const paymentsRepo = remote<typeof Server.paymentsRepo>("payments");

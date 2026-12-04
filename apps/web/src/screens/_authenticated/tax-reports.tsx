@@ -1,18 +1,18 @@
 import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";
 import { unwrap, useSettings, allRows } from "@/lib/data";
 import { useMe } from "@/lib/auth";
-import { money } from "@/lib/money";
-import { downloadCsv } from "@/lib/accounting";
+import { money } from "@mrtrady/domain/money";
+import { downloadCsv } from "@mrtrady/domain/accounting";
 import { basQuarters, basSummary, financialYear, tparRows, xeroInvoiceRows } from "@/lib/tax";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/_authenticated/tax-reports")({
+export const Route = defineScreen("/_authenticated/tax-reports")({
   head: () => ({ meta: [{ title: "Tax reports & accounting sync — Mr Trady" }] }),
   component: TaxReports,
 });

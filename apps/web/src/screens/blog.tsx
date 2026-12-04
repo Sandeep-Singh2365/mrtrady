@@ -1,7 +1,7 @@
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { CTA, Hero, MarketingLayout, meta } from "@/components/Marketing";
 
-export const Route = createFileRoute("/blog")({
+export const Route = defineScreen("/blog")({
   head: () => meta("Guides for trade businesses — Mr Trady", "Practical guides on quoting, getting paid faster, GST, safety paperwork and growing a trade business in Australia and NZ."),
   component: Blog,
 });

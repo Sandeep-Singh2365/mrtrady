@@ -1,8 +1,8 @@
 import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
 import { ClientPicker } from "@/components/ClientPicker";
-import { createFileRoute, useNavigate } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen, useNavigate } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { toast } from "@/lib/toast";
 import { setupRepo } from "@/lib/repos/settingsAdmin";
 import { rows } from "@/lib/repos/rows";
@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { BADGES } from "@/lib/badges";
 import { TagManager } from "@/components/Tags";
 
-export const Route = createFileRoute("/_authenticated/setup")({
+export const Route = defineScreen("/_authenticated/setup")({
   head: () => ({ meta: [{ title: "Job setup — Mr Trady" }] }),
   component: Setup,
 });

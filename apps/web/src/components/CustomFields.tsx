@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { toast } from "@/lib/toast";
 import { keys } from "@/lib/queryKeys";
 import { customFieldsRepo, CUSTOM_FIELD_ENTITIES, type Entity } from "@/lib/repos/customFields";

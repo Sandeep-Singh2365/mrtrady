@@ -1,19 +1,19 @@
 import { financeRepo } from "@/lib/repos/finance";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, Link } from "@/compat/router";
-import { useQuery } from "@tanstack/react-query";
+import { defineScreen, Link } from "@/lib/navigation";
+import { useQuery } from "@/lib/query";
 import { useState } from "react";
 import { Download, Star } from "lucide-react";
 import { PageHeader } from "@/components/AppShell";
 import { Card, Table } from "@/components/Kit";
 import { unwrap, useSettings } from "@/lib/data";
-import { money } from "@/lib/money";
-import { downloadCsv, jobProfit } from "@/lib/accounting";
+import { money } from "@mrtrady/domain/money";
+import { downloadCsv, jobProfit } from "@mrtrady/domain/accounting";
 import { monthsBetween, rangeFor, type RangeKey } from "@/lib/reportRanges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/reports")({
+export const Route = defineScreen("/_authenticated/reports")({
   head: () => ({ meta: [{ title: "Reports — Mr Trady" }] }),
   component: Reports,
 });

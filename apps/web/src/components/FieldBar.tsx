@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@/compat/router";
-import { useServerFn } from "@/compat/server-fn";
+import { useQuery, useQueryClient } from "@/lib/query";
+import { useNavigate } from "@/lib/navigation";
 import { CheckCircle2, Copy, MessageSquare, Navigation, Phone, Route as RouteIcon } from "lucide-react";
 import { toast } from "@/lib/toast";
-import { sendOnMyWay } from "@/lib/messaging.functions";
-import { startCall } from "@/lib/calls.functions";
+import { sendOnMyWay } from "@/lib/procedures/messaging";
+import { startCall } from "@/lib/procedures/calls";
 import { fieldPlusRepo } from "@/lib/repos/fieldPlus";
 import { invalidateFor, keys } from "@/lib/queryKeys";
 import { DEFAULT_SNIPPETS, fillSnippet } from "@/lib/snippets";
@@ -49,8 +48,8 @@ export function FieldBar({ job, techName, canInvoice, dueDays, onChange, complet
   const [signer, setSigner] = useState("");
   const [addLabour, setAddLabour] = useState(true);
   const [followUp, setFollowUp] = useState(0);
-  const omw = useServerFn(sendOnMyWay);
-  const callFn = useServerFn(startCall);
+  const omw = sendOnMyWay;
+  const callFn = startCall;
   const qc = useQueryClient();
   const navigate = useNavigate();
   const snippets = useSnippets();
@@ -70,7 +69,7 @@ export function FieldBar({ job, techName, canInvoice, dueDays, onChange, complet
   async function sendOmw(eta: number) {
     setBusy(true);
     try {
-      const r = await omw({ data: { jobId: job.id, eta } });
+      const r = await omw({ jobId: job.id, eta });
       toast.success(r.delivered ? "Client notified — live tracking on" : r.reason === "not_configured" ? "Saved — text will send once SMS is connected" : `Saved — ${r.reason}`);
       setOmwOpen(false); onChange();
     } catch (e) { toast.error(e); } finally { setBusy(false); }
@@ -80,7 +79,7 @@ export function FieldBar({ job, techName, canInvoice, dueDays, onChange, complet
     if (!phone) return;
     setBusy(true);
     try {
-      const r = await callFn({ data: { jobId: job.id, phone } });
+      const r = await callFn({ jobId: job.id, phone });
       if (r.ok) toast.success("Calling your phone now — answer to be connected (recorded)");
       else if (r.reason === "not_configured") window.location.href = `tel:${phone}`;
       else toast.error(r.reason);

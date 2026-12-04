@@ -1,7 +1,7 @@
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { CompanyIdentity, Hero, MarketingLayout, meta } from "@/components/Marketing";
 
-export const Route = createFileRoute("/terms")({
+export const Route = defineScreen("/terms")({
   head: () => meta("Terms of service — Mr Trady", "The terms that apply when you use Mr Trady job management software."),
   component: Terms,
 });

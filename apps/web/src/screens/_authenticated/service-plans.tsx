@@ -1,7 +1,7 @@
 import { keys } from "@/lib/queryKeys";
 import { moveStatus } from "@/lib/repos/statusGuard";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
 import { operationsRepo } from "@/lib/repos/operations";
@@ -9,11 +9,11 @@ import { rows } from "@/lib/repos/rows";
 import { PageHeader } from "@/components/AppShell";
 import { Del, QuickAdd, Table } from "@/components/Kit";
 import { unwrap } from "@/lib/data";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 
-export const Route = createFileRoute("/_authenticated/service-plans")({
+export const Route = defineScreen("/_authenticated/service-plans")({
   head: () => ({ meta: [{ title: "Service plans — Mr Trady" }] }),
   component: Plans,
 });

@@ -1,4 +1,4 @@
-import { money, type DiscountMode } from "@/lib/money";
+import { money, type DiscountMode } from "@mrtrady/domain/money";
 import { Input } from "@/components/ui/input";
 
 /** $ / % switch + value input, shared by New Job, the job card and documents. */

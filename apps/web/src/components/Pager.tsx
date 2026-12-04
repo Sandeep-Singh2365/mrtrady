@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { PAGE_SIZES } from "@/lib/paging";
+import { PAGE_SIZES } from "@mrtrady/domain/paging";
 
 /** Shows one page of a long list at a time so big lists stay fast to draw. Resets to page 1 when the list changes size. */
 export function usePage<T>(rows: T[], initial = 50) {

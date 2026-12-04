@@ -10,6 +10,8 @@ export const pool = new pg.Pool({
 
 export type Role = "anon" | "authenticated" | "service_role";
 export type Claims = { sub?: string; role: Role; email?: string; [k: string]: unknown };
+/** Claims of a signed-out caller. */
+export const anonClaims: Claims = { role: "anon" };
 
 /**
  * Run SQL exactly as PostgREST would for this user: inside a transaction, as the given role,

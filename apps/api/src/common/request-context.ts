@@ -3,10 +3,32 @@ import type { Request as ExpressRequest } from "express";
 import { config } from "../config";
 import type { Claims } from "./db";
 import { verifyToken } from "./jwt";
+import { DEFAULT_TIME_ZONE, isTimeZone } from "@mrtrady/domain/local-time";
 
-export type Ctx = { request: Request; token: string | null; claims: Claims | null };
+export type Ctx = {
+  request: Request;
+  token: string | null;
+  claims: Claims | null;
+  /** The caller's timezone (x-mt-tz header), for "today"/"this week" maths. */
+  timeZone?: string;
+  /** Per-request database client, created on first use (see data-access/request-db.ts). */
+  db?: unknown;
+};
 export const als = new AsyncLocalStorage<Ctx>();
 export const currentCtx = () => als.getStore();
+/** The incoming request being handled (a Web Request with the public app origin), e.g. to build links. */
+export function currentRequest(): Request {
+  const ctx = currentCtx();
+  if (!ctx) throw new Error("currentRequest() called outside a request");
+  return ctx.request;
+}
+
+/** Timezone sent by the browser (or mobile app); falls back to the default when missing or invalid. */
+export function timeZoneFrom(req: ExpressRequest): string {
+  const tz = req.headers["x-mt-tz"];
+  const v = Array.isArray(tz) ? tz[0] : tz;
+  return isTimeZone(v) ? v : (process.env["DEFAULT_TIME_ZONE"] ?? DEFAULT_TIME_ZONE);
+}
 
 export const ACCESS_COOKIE = "mt_at";
 export const REFRESH_COOKIE = "mt_rt";

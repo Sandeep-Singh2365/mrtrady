@@ -1,12 +1,12 @@
 import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@/compat/router";
+import { useQuery, useQueryClient } from "@/lib/query";
+import { defineScreen } from "@/lib/navigation";
 import { subcontractorsRepo } from "@/lib/repos/subcontractors";
 import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { money, today } from "@/lib/money";
+import { money, today } from "@mrtrady/domain/money";
 import { useMe } from "@/lib/auth";
 import { toast } from "@/lib/toast";
 import { usePagedQuery } from "@/lib/use-paged-query";
@@ -16,7 +16,7 @@ import { CustomFields } from "@/components/CustomFields";
 import { workflows } from "@/lib/repos/workflows";
 import { moveStatus } from "@/lib/repos/statusGuard";
 
-export const Route = createFileRoute("/_authenticated/subcontractor-bills")({
+export const Route = defineScreen("/_authenticated/subcontractor-bills")({
   head: () => ({ meta: [{ title: "Subcontractor bills — Mr Trady" }] }),
   component: SubBills,
 });

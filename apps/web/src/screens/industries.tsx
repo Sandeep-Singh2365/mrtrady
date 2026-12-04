@@ -1,7 +1,7 @@
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { CTA, Hero, MarketingLayout, meta } from "@/components/Marketing";
 
-export const Route = createFileRoute("/industries")({
+export const Route = defineScreen("/industries")({
   head: () => meta("Industries — Mr Trady for plumbers, electricians, HVAC and more", "Job management tuned for plumbers, electricians, air conditioning techs, cleaners, builders, landscapers and other trades in Australia and New Zealand."),
   component: Industries,
 });

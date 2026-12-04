@@ -2,7 +2,8 @@
 // End-to-end smoke test against a running API (local or staging).
 //   node scripts/smoke.mjs                      -> http://localhost:4000
 //   node scripts/smoke.mjs https://staging.mrtrady.com
-// Creates two throwaway businesses and checks: auth, RLS isolation, RPCs, embedding, storage, server functions.
+// Creates two throwaway businesses and checks: auth, row-level isolation through the API operations, storage,
+// procedures, access rules and CSRF.
 const base = (process.argv[2] ?? "http://localhost:4000").replace(/\/$/, "");
 let failures = 0;
 const ok = (name, cond, extra = "") => { console.log(`${cond ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`); if (!cond) failures++; };
@@ -21,7 +22,9 @@ function session() {
     return { status: r.status, body, headers: r.headers };
   };
   const json = (path, method, data, headers = {}) => req(path, { method, headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(data) });
-  return { req, json };
+  /** Calls an API operation: POST /api/rpc/<id> with positional arguments. */
+  const rpc = async (id, ...args) => { const r = await json(`/api/rpc/${id}`, "POST", { args }); return { ...r, result: r.body?.result }; };
+  return { req, json, rpc };
 }
 
 const stamp = Date.now();
@@ -32,24 +35,32 @@ ok("health", health.status === 200 && health.body.status === "ok", JSON.stringif
 for (const [s, who] of [[a, "a"], [b, "b"]]) {
   const r = await s.json("/api/auth/signup", "POST", { email: `smoke-${who}-${stamp}@example.com`, password: "Password123!", data: { full_name: `Smoke ${who}` } });
   ok(`signup ${who}`, r.status === 200 && !!r.body.user?.id, r.status !== 200 ? JSON.stringify(r.body) : "");
-  const org = await s.json("/api/data/rpc/create_organization", "POST", { _name: `Smoke ${who} ${stamp}`, _trade: "pest_control", _country: "AU" });
-  ok(`create_organization ${who}`, org.status === 200, org.status !== 200 ? JSON.stringify(org.body) : "");
+  const org = await s.rpc("core.createOrganization", { name: `Smoke ${who} ${stamp}`, trade: "pest_control", country: "AU", abn: "" });
+  ok(`create organization ${who}`, org.status === 200 && !org.result?.error, org.status !== 200 ? JSON.stringify(org.body) : JSON.stringify(org.result?.error ?? ""));
 }
 
-const c = await a.json("/api/data/rpc/create_client_with_site", "POST", { _client: { name: "Jane Smith", email: "jane@example.com" }, _site_address: "1 Test St, Ipswich QLD" });
-ok("create_client_with_site (a)", c.status === 200, c.status !== 200 ? JSON.stringify(c.body) : "");
-const listA = await a.req("/api/data/clients?select=id,name,client_sites(address)");
-ok("a sees own client with embedded site", listA.status === 200 && listA.body.length === 1 && listA.body[0].client_sites?.length === 1, JSON.stringify(listA.body).slice(0, 120));
-const listB = await b.req("/api/data/clients?select=id");
-ok("b cannot see a's client (RLS)", listB.status === 200 && listB.body.length === 0);
-const anon = await session().req("/api/data/clients?select=id");
-ok("anonymous sees nothing", anon.status === 200 && anon.body.length === 0);
-const count = await a.req("/api/data/clients?select=id", { method: "HEAD", headers: { prefer: "count=exact" } });
-ok("exact count header", /\/1$/.test(count.headers.get("content-range") ?? ""), count.headers.get("content-range") ?? "");
+const c = await a.rpc("clients.quickCreate", { name: "Jane Smith", phone: "", address: "1 Test St, Ipswich QLD" });
+ok("create client with site (a)", c.status === 200 && !!c.result?.id, c.status !== 200 ? JSON.stringify(c.body) : "");
+const detail = await a.rpc("account.clientDetail", c.result?.id);
+ok("a sees own client with embedded site", detail.status === 200 && detail.result?.client?.client_sites?.length === 1, JSON.stringify(detail.body).slice(0, 120));
+const listA = await a.rpc("clients.search", "");
+ok("a's client list has 1 client", listA.status === 200 && listA.result?.length === 1, JSON.stringify(listA.body).slice(0, 120));
+const listB = await b.rpc("clients.search", "");
+ok("b cannot see a's client (RLS)", listB.status === 200 && listB.result?.length === 0, JSON.stringify(listB.body).slice(0, 120));
+const detailB = await b.rpc("account.clientDetail", c.result?.id);
+ok("b cannot open a's client (RLS)", detailB.status === 400, String(detailB.status));
+const anon = await session().rpc("clients.search", "");
+ok("signed-out caller is refused", anon.status === 401, String(anon.status));
+const unknown = await a.rpc("clients.noSuchMethod");
+ok("unknown operation -> 404", unknown.status === 404, String(unknown.status));
+const pub = await session().rpc("publicPlans.list");
+ok("public operation works signed out", pub.status === 200 && Array.isArray(pub.result), String(pub.status));
+const dataRoute = await a.req("/api/data/clients?select=id");
+ok("generic data route is closed", dataRoute.status === 404, String(dataRoute.status));
 
 // storage: path must start with the org id (storage_path_allowed)
-const org = await a.req("/api/data/rpc/current_org_id");
-const orgId = typeof org.body === "string" ? org.body : org.body?.[0]?.active_org_id ?? org.body;
+const me = await a.rpc("workspace.me");
+const orgId = me.result?.orgId;
 ok("current org set", !!orgId);
 const path = `${orgId}/smoke/${stamp}.txt`;
 const up = await a.req(`/api/storage/object/job-files/${path}`, { method: "POST", headers: { "content-type": "text/plain" }, body: "hello" });
@@ -63,11 +74,11 @@ ok("download via signed url", dl.status === 200 && dl.body === "hello");
 const signB = await b.json(`/api/storage/object/sign/job-files/${path}`, "POST", { expiresIn: 60 });
 ok("b cannot sign a's file", signB.status === 404);
 
-// server function (ported 1:1): unauthenticated call must be rejected
-const fnAnon = await session().json("/api/fn/account.deleteMyAccount", "POST", { data: {} });
-ok("server fn requires auth", fnAnon.status === 401, String(fnAnon.status));
+// procedures: signed-in only ones refuse signed-out callers
+const fnAnon = await session().rpc("account.deleteMyAccount", { confirm: "" });
+ok("procedure requires sign-in", fnAnon.status === 401, String(fnAnon.status));
 
-const csrf = await fetch(base + "/api/data/rpc/create_organization", { method: "POST", headers: { "content-type": "application/json", ...(process.env["VERCEL_AUTOMATION_BYPASS_SECRET"] ? { "x-vercel-protection-bypass": process.env["VERCEL_AUTOMATION_BYPASS_SECRET"] } : {}) }, body: "{}" });
+const csrf = await fetch(base + "/api/rpc/core.createOrganization", { method: "POST", headers: { "content-type": "application/json", ...(process.env["VERCEL_AUTOMATION_BYPASS_SECRET"] ? { "x-vercel-protection-bypass": process.env["VERCEL_AUTOMATION_BYPASS_SECRET"] } : {}) }, body: '{"args":[]}' });
 ok("POST without x-mt-client header is refused (CSRF)", csrf.status === 403, String(csrf.status));
 
 const out = await a.req("/api/auth/logout", { method: "POST" });

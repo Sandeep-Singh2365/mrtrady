@@ -1,8 +1,8 @@
 import { backOfficeRepo } from "@/lib/repos/backOffice";
 import { keys } from "@/lib/queryKeys";
 import { useStaff } from "@/lib/data";
-import { createFileRoute } from "@/compat/router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { defineScreen } from "@/lib/navigation";
+import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format, startOfWeek, addDays } from "date-fns";
 import { toast } from "@/lib/toast";
@@ -11,16 +11,16 @@ import { PageHeader } from "@/components/AppShell";
 import { Table } from "@/components/Kit";
 import { ClockCard } from "@/components/ClockCard";
 import { fetchAll } from "@/lib/data";
-import { readPage } from "@/lib/paging";
+import { readPage } from "@mrtrady/domain/paging";
 import { usePagedQuery } from "@/lib/use-paged-query";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { useMe } from "@/lib/auth";
-import { downloadCsv, timesheetHours } from "@/lib/accounting";
+import { downloadCsv, timesheetHours } from "@mrtrady/domain/accounting";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/timesheets")({
+export const Route = defineScreen("/_authenticated/timesheets")({
   head: () => ({ meta: [{ title: "Timesheets — Mr Trady" }, { name: "description", content: "Manage timesheets for your trade business in Mr Trady." }, { property: "og:title", content: "Timesheets — Mr Trady" }, { property: "og:description", content: "Manage timesheets for your trade business." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Timesheets,
 });
