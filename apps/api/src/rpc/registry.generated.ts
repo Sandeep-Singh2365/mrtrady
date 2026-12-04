@@ -40,17 +40,18 @@ import * as r37 from "../modules/timesheets/timesheets.repository";
 import * as r38 from "../modules/workflows/workflows.repository";
 import * as r39 from "../modules/workspace/workspace.repository";
 import * as p0 from "../modules/account/account.procedures";
-import * as p1 from "../modules/billing/billing.procedures";
-import * as p2 from "../modules/calls/calls.procedures";
-import * as p3 from "../modules/connections/connections.procedures";
-import * as p4 from "../modules/demo/demo.procedures";
-import * as p5 from "../modules/hub/hub.procedures";
-import * as p6 from "../modules/messaging/messaging.procedures";
-import * as p7 from "../modules/payments/payments.procedures";
-import * as p8 from "../modules/places/places.procedures";
-import * as p9 from "../modules/public/public.procedures";
-import * as p10 from "../modules/send/send.procedures";
-import * as p11 from "../modules/voice/voice.procedures";
+import * as p1 from "../modules/assist/assist.procedures";
+import * as p2 from "../modules/billing/billing.procedures";
+import * as p3 from "../modules/calls/calls.procedures";
+import * as p4 from "../modules/connections/connections.procedures";
+import * as p5 from "../modules/demo/demo.procedures";
+import * as p6 from "../modules/hub/hub.procedures";
+import * as p7 from "../modules/messaging/messaging.procedures";
+import * as p8 from "../modules/payments/payments.procedures";
+import * as p9 from "../modules/places/places.procedures";
+import * as p10 from "../modules/public/public.procedures";
+import * as p11 from "../modules/send/send.procedures";
+import * as p12 from "../modules/voice/voice.procedures";
 
 /** Repository modules: their exported `...Repo` objects (and `workflows`) become RPC namespaces. */
 export const repositoryModules: Record<string, Record<string, unknown>> = {
@@ -99,15 +100,16 @@ export const repositoryModules: Record<string, Record<string, unknown>> = {
 /** Procedure modules: exported procedure(...) values, called as <module>.<export>. */
 export const procedureModules: Record<string, Record<string, unknown>> = {
   "account": p0,
-  "billing": p1,
-  "calls": p2,
-  "connections": p3,
-  "demo": p4,
-  "hub": p5,
-  "messaging": p6,
-  "payments": p7,
-  "places": p8,
-  "public": p9,
-  "send": p10,
-  "voice": p11,
+  "assist": p1,
+  "billing": p2,
+  "calls": p3,
+  "connections": p4,
+  "demo": p5,
+  "hub": p6,
+  "messaging": p7,
+  "payments": p8,
+  "places": p9,
+  "public": p10,
+  "send": p11,
+  "voice": p12,
 };

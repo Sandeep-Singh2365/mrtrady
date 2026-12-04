@@ -20,6 +20,8 @@ export const RULES = {
   /** Signed-out calls (public quote, booking and portal pages): per IP. */
   anonIp: { name: "anon-ip", max: 240, windowSec: 60 },
   demoIp: { name: "demo-ip", max: 10, windowSec: 60 * 60 },
+  /** Server-side AI calls (pay-per-use): per user. */
+  aiUser: { name: "ai-user", max: 60, windowSec: 60 * 60 },
 } satisfies Record<string, Rule>;
 
 export class RateLimitError extends Error {
