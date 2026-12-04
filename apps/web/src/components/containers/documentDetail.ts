@@ -4,7 +4,7 @@ import { keys } from "@/lib/queryKeys";
 import { unwrap } from "@/lib/data";
 import { documentDetailRepo } from "@/lib/repos/settingsAdmin";
 import { rows } from "@/lib/repos/rows";
-import type { TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesUpdate } from "@mrtrady/domain/database.types";
 import { useSettings } from "@/lib/data";
 import { mergeBrand, type DocBusiness } from "@/lib/docLayout";
 

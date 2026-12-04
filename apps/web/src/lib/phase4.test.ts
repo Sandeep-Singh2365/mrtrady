@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { calcTotals, depositAmount, quoteActiveLines, quoteOptions } from "./money";
-import { invoiceBalance, jobProfit, readyToInvoice, timesheetHours } from "./accounting";
+import { calcTotals, depositAmount, quoteActiveLines, quoteOptions } from "@mrtrady/domain/money";
+import { invoiceBalance, jobProfit, readyToInvoice, timesheetHours } from "@mrtrady/domain/accounting";
 
 describe("phase 4 rules", () => {
   it("discount comes off before tax", () => {

@@ -39,8 +39,7 @@
         "./src/compat/supabase/cron-auth.ts"
       ],
       "@/*": [
-        "./src/app/*",
-        "../web/src/*"
+        "./src/app/*"
       ],
       "@supabase/supabase-js": [
         "./src/compat/supabase-js.ts"

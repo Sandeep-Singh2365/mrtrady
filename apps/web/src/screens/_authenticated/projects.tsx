@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/Modal";
-import { money, today } from "@/lib/money";
+import { money, today } from "@mrtrady/domain/money";
 import { progressClaim } from "@/lib/phase5";
 import { toast } from "@/lib/toast";
 import { Gantt, ProgressClaims } from "@/components/Gantt";

@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LIFECYCLE, stepIndex, type NextAction } from "@/lib/jobLifecycle";
-import type { JobStatus } from "@/lib/money";
+import type { JobStatus } from "@mrtrady/domain/money";
 import { cn } from "@/lib/utils";
 
 /** Progress steps (Quote → Paid) with the one big "do this next" button. */

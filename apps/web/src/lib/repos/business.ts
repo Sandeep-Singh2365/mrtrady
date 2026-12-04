@@ -1,6 +1,6 @@
 /** Reads spanning the whole business: group summary, global search, activity log, sales packages, memberships, divisions. */
 import { supabase } from "@/integrations/supabase/client";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 import { safeTerm } from "@/lib/repos/clients";
 
 const ACCESS_ENTITIES = ["organization_members", "invitations", "custom_roles", "role_permissions", "member_permission_overrides", "staff_permissions"];

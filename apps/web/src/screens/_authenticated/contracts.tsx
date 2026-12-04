@@ -1,10 +1,10 @@
 import { keys } from "@/lib/queryKeys";
 import { moveStatus } from "@/lib/repos/statusGuard";
-import { nextStatuses } from "@/lib/stateMachines";
+import { nextStatuses } from "@mrtrady/domain/stateMachines";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 import { createFileRoute } from "@/compat/router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";

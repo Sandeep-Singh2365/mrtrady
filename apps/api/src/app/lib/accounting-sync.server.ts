@@ -2,7 +2,7 @@
 // Two-way sync. Out: contacts, invoices and payments from Mr Trady (the main record for invoice content).
 // In: payments recorded in the accounting system against synced invoices (only the missing amount is added, never removed).
 import { refreshToken, seal, tokenExpired, unseal, type Provider } from "./connect.server";
-import { toMyobInvoice, toQboInvoice, toXeroInvoice, type SyncSettings } from "./syncMap";
+import { toMyobInvoice, toQboInvoice, toXeroInvoice, type SyncSettings } from "@mrtrady/domain/syncMap";
 
 type DB = any;
 

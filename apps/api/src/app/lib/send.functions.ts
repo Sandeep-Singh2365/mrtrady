@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { BRAND_FOOTER } from "@/lib/sendTemplates";
+import { BRAND_FOOTER } from "@mrtrady/domain/sendTemplates";
 
 const input = z.object({
   kind: z.enum(["quote", "invoice", "job", "booking", "invite", "portal", "receipt", "statement", "payment"]),

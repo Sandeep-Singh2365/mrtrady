@@ -9,7 +9,7 @@ import { rows } from "@/lib/repos/rows";
 import { PageHeader } from "@/components/AppShell";
 import { Del, QuickAdd, Table } from "@/components/Kit";
 import { unwrap } from "@/lib/data";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 

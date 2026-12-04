@@ -4,7 +4,7 @@
  * builders/promises unchanged so callers keep their existing error handling.
  */
 import { supabase } from "@/integrations/supabase/client";
-import type { TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesInsert, TablesUpdate } from "@mrtrady/domain/database.types";
 
 type JobPatch = TablesUpdate<"jobs">;
 

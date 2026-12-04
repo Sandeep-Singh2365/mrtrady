@@ -1,7 +1,7 @@
 // Transaction-oriented commands. Every multi-row/multi-table write crosses exactly one database RPC.
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/data";
-import type { Json } from "@/integrations/supabase/types";
+import type { Json } from "@mrtrady/domain/database.types";
 
 async function command<T>(query: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<NonNullable<T>> {
   return unwrap(await query);

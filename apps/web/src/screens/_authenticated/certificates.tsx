@@ -3,7 +3,7 @@ import { keys } from "@/lib/queryKeys";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 import { createFileRoute } from "@/compat/router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";

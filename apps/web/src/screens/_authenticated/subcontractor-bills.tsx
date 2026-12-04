@@ -6,7 +6,7 @@ import { subcontractorsRepo } from "@/lib/repos/subcontractors";
 import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { money, today } from "@/lib/money";
+import { money, today } from "@mrtrady/domain/money";
 import { useMe } from "@/lib/auth";
 import { toast } from "@/lib/toast";
 import { usePagedQuery } from "@/lib/use-paged-query";

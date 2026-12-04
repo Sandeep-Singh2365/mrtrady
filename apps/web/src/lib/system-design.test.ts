@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { canTransition, nextStatuses } from "./stateMachines";
-import { nextStatuses as suggestedJobMoves, type JobStatus } from "./money";
+import { canTransition, nextStatuses } from "@mrtrady/domain/stateMachines";
+import { nextStatuses as suggestedJobMoves, type JobStatus } from "@mrtrady/domain/money";
 import { isConflict } from "./offline-rules";
 import { resolvePerm } from "./permissions";
 import { DOCUMENTS, TAX_RULES } from "./documents";

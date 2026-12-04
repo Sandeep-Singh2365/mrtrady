@@ -5,7 +5,7 @@ import { jobServicesRepo } from "@/lib/repos/jobServices";
 import { workflows } from "@/lib/repos/workflows";
 import { saveOrQueue } from "@/lib/offline";
 import { unwrap } from "@/lib/data";
-import { money, pricingSummary, type DiscountMode } from "@/lib/money";
+import { money, pricingSummary, type DiscountMode } from "@mrtrady/domain/money";
 import { toast } from "@/lib/toast";
 import { ServicePicker } from "@/components/ServicePicker";
 import { DiscountInput, TotalsRows } from "@/components/PricingTotals";

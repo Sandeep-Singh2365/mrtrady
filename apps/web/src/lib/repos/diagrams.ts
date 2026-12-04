@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/data";
-import type { Json } from "@/integrations/supabase/types";
+import type { Json } from "@mrtrady/domain/database.types";
 
 export const diagramsRepo = {
   forJob: async (jobId: string) => unwrap(await supabase.from("site_diagrams").select("*").eq("job_id", jobId).order("created_at")),

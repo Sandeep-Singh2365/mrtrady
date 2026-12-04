@@ -10,12 +10,12 @@ describe("DTO validation", () => {
 
 describe("record ids from the database", () => {
   it("accepts seeded ids like Greenleaf's 22222222-… that strict RFC checks reject", async () => {
-    const { docInput, jobInput, parse } = await import("@/lib/dto");
+    const { docInput, jobInput, parse } = await import("./dto");
     expect(parse(docInput, { client_id: "22222222-2222-2222-2222-222222222222" }).client_id).toBe("22222222-2222-2222-2222-222222222222");
     expect(parse(jobInput, { title: "Fix tap", client_id: "11111111-1111-1111-1111-111111111111", site_id: "aaaaaaa2-0000-0000-0000-000000000001" }).site_id).toBe("aaaaaaa2-0000-0000-0000-000000000001");
   });
   it("still rejects text that isn't a record id", async () => {
-    const { docInput, parse } = await import("@/lib/dto");
+    const { docInput, parse } = await import("./dto");
     expect(() => parse(docInput, { client_id: "Greenleaf Property Group" })).toThrow("Choose a client");
   });
 });

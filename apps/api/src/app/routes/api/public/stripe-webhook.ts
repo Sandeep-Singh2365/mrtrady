@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { invoiceBalance } from "@/lib/accounting";
+import { invoiceBalance } from "@mrtrady/domain/accounting";
 
 // Stripe calls this after a card payment. Signature is verified with STRIPE_WEBHOOK_SECRET.
 export const Route = createFileRoute("/api/public/stripe-webhook")({

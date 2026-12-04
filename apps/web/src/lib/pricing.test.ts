@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { discountFrom, pricingSummary } from "./money";
+import { discountFrom, pricingSummary } from "@mrtrady/domain/money";
 
 describe("job pricing", () => {
   it("10% off $200 is $20", () => expect(discountFrom(200, "percent", 10)).toBe(20));

@@ -10,7 +10,7 @@ import { DocEditor } from "@/components/DocEditor";
 import { unwrap, useSettings } from "@/lib/data";
 import { workflows } from "@/lib/repos/workflows";
 import { invalidateFor, keys } from "@/lib/queryKeys";
-import { canTransition } from "@/lib/stateMachines";
+import { canTransition } from "@mrtrady/domain/stateMachines";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ShareLink } from "@/components/Kit";
@@ -18,7 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { SendButton } from "@/components/SendDocument";
 import { QuoteThread } from "@/components/QuoteThread";
 import { quoteThreadRepo } from "@/lib/repos/quoteThread";
-import { calcTotals, depositAmount, money, quoteActiveLines, quoteOptions } from "@/lib/money";
+import { calcTotals, depositAmount, money, quoteActiveLines, quoteOptions } from "@mrtrady/domain/money";
 
 export const Route = createFileRoute("/_authenticated/quotes/$id")({
   head: () => ({ meta: [{ title: "Quote — Mr Trady" }] }),

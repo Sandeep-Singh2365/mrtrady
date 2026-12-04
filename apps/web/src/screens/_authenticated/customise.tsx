@@ -20,7 +20,7 @@ import { CustomRolesManager, useCustomRoles } from "@/components/CustomRoles";
 import { CUSTOM_FIELD_ENTITIES } from "@/components/CustomFields";
 import { useFeatures } from "@/lib/features";
 import { NAV_ITEMS } from "@/lib/nav";
-import type { TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesUpdate } from "@mrtrady/domain/database.types";
 
 export const Route = createFileRoute("/_authenticated/customise")({
   head: () => ({ meta: [{ title: "Customise — Mr Trady" }, { name: "description", content: "Tailor lists, fields, permissions, templates and menus for your business." }] }),

@@ -1,5 +1,5 @@
 import { PostgrestClient } from "@supabase/postgrest-js";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database } from "@mrtrady/domain/database.types";
 import { config } from "../config";
 import type { Claims } from "./db";
 import { getServiceToken } from "./jwt";

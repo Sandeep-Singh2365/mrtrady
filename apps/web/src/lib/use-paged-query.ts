@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useMe } from "@/lib/auth";
-import { PAGE_SIZE, clampPageSize, pageRange } from "./paging";
+import { PAGE_SIZE, clampPageSize, pageRange } from "@mrtrady/domain/paging";
 
 const sizeKey = (key: string) => `mr-trady-page-size:${key}`;
 function storedSize(key: string) {

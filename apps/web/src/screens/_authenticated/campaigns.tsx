@@ -10,12 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/Modal";
 import { toast } from "@/lib/toast";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage } from "@/lib/paging";
+import { readPage } from "@mrtrady/domain/paging";
 import { Pager } from "@/components/Pager";
 import { MobileRow } from "@/components/MobileTable";
 import { workflows } from "@/lib/repos/workflows";
 import { moveStatus } from "@/lib/repos/statusGuard";
-import { nextStatuses } from "@/lib/stateMachines";
+import { nextStatuses } from "@mrtrady/domain/stateMachines";
 
 export const Route = createFileRoute("/_authenticated/campaigns")({ head: () => ({ meta: [{ title: "Campaigns — Mr Trady" }] }), component: Campaigns });
 

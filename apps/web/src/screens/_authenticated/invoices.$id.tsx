@@ -10,15 +10,15 @@ import { PageHeader, StatusPill } from "@/components/AppShell";
 import { DocEditor } from "@/components/DocEditor";
 import { logActivity, unwrap, useSettings } from "@/lib/data";
 import { toast } from "@/lib/toast";
-import { canTransition } from "@/lib/stateMachines";
+import { canTransition } from "@mrtrady/domain/stateMachines";
 import { Button } from "@/components/ui/button";
 import { InvoicePayments } from "@/components/InvoicePayments";
 import { TerminalPay } from "@/components/TerminalPay";
 import { TapToPay } from "@/components/TapToPay";
-import { invoiceBalance as termBal } from "@/lib/accounting";
+import { invoiceBalance as termBal } from "@mrtrady/domain/accounting";
 import { ShareLink } from "@/components/Kit";
 import { SendButton } from "@/components/SendDocument";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 
 export const Route = createFileRoute("/_authenticated/invoices/$id")({
   head: () => ({ meta: [{ title: "Invoice — Mr Trady" }] }),

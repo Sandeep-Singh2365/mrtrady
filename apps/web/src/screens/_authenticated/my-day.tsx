@@ -10,7 +10,7 @@ import { ChemCalculator } from "@/components/Compliance";
 import { StatusPill } from "@/components/AppShell";
 import { JOB_SELECT, unwrap } from "@/lib/data";
 import { useMe } from "@/lib/auth";
-import { STATUS_LABEL, type JobStatus } from "@/lib/money";
+import { STATUS_LABEL, type JobStatus } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { ClockCard } from "@/components/ClockCard";
 import { GeofenceWatcher } from "@/components/GeofenceWatcher";

@@ -6,7 +6,7 @@ import { format } from "date-fns";
 import { toast } from "@/lib/toast";
 import { askQuoteQuestion, getPublicQuote, respondToQuote } from "@/lib/public.functions";
 import { paymentsEnabled, payQuoteDeposit } from "@/lib/payments.functions";
-import { calcTotals, depositAmount, money, quoteActiveLines, quoteOptions } from "@/lib/money";
+import { calcTotals, depositAmount, money, quoteActiveLines, quoteOptions } from "@mrtrady/domain/money";
 import { SignaturePad } from "@/components/SignaturePad";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

@@ -7,8 +7,8 @@ import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";
 import { unwrap, useSettings, allRows } from "@/lib/data";
 import { useMe } from "@/lib/auth";
-import { money } from "@/lib/money";
-import { downloadCsv } from "@/lib/accounting";
+import { money } from "@mrtrady/domain/money";
+import { downloadCsv } from "@mrtrady/domain/accounting";
 import { basQuarters, basSummary, financialYear, tparRows, xeroInvoiceRows } from "@/lib/tax";
 import { Button } from "@/components/ui/button";
 

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useMe } from "@/lib/auth";
 import { NAV_ITEMS } from "@/lib/nav";
-import type { TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesUpdate } from "@mrtrady/domain/database.types";
 import { connectionsReady, testPush } from "@/lib/connections.functions";
 import { disablePush, enablePush, pushSupported } from "@/lib/push";
 import { deleteMyAccount } from "@/lib/account.functions";

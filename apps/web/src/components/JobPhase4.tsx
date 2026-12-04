@@ -10,7 +10,7 @@ import { attachmentsRepo, jobDetailRepo, materialsRepo, storageRepo } from "@/li
 import { saveOrQueue } from "@/lib/offline";
 import { unwrap, useItems, signedUrl } from "@/lib/data";
 import { AUTO_BADGES, BADGES } from "@/lib/badges";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { sendOnMyWay } from "@/lib/messaging.functions";
 import { useServerFn } from "@/compat/server-fn";
 import { Del, ShareLink } from "@/components/Kit";

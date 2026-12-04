@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { publicPlansRepo } from "@/lib/repos/plans";
 import { CTA, Hero, MarketingLayout, meta } from "@/components/Marketing";
-import { subscriptionPrice, type Plan } from "@/lib/saas";
+import { subscriptionPrice, type Plan } from "@mrtrady/domain/saas";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

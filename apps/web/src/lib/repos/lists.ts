@@ -1,10 +1,10 @@
-import { whenRange, type Sort, type When } from "@/lib/quickRanges";
+import { whenRange, type Sort, type When } from "@mrtrady/domain/quickRanges";
 /** Paged, database-searched lists for jobs, quotes, requests and purchase orders. */
 import { supabase } from "@/integrations/supabase/client";
 import { JOB_SELECT } from "@/lib/data";
-import { readPage, searchTerm } from "@/lib/paging";
-import { parse } from "@/lib/dto";
-import { docInput } from "@/lib/dto";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
+import { parse } from "@mrtrady/domain/dto";
+import { docInput } from "@mrtrady/domain/dto";
 
 const JOB_SORT = ["job_no", "title", "scheduled_start", "status", "created_at"];
 

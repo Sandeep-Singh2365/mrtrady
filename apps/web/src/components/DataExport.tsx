@@ -2,7 +2,7 @@ import { useState } from "react";
 import { zipSync, strToU8 } from "fflate";
 import { toast } from "@/lib/toast";
 import { businessExportRepo, EXPORT_TABLES } from "@/lib/repos/businessExport";
-import { toCsv } from "@/lib/accounting";
+import { toCsv } from "@mrtrady/domain/accounting";
 import { Button } from "@/components/ui/button";
 
 // Every table here is scoped to the active business by the database's tenant rules.

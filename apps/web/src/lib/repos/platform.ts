@@ -1,6 +1,6 @@
 /** Platform owner tools — all writes go through platform_* security-definer functions or admin-only tables. */
 import { supabase } from "@/integrations/supabase/client";
-import type { TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesInsert, TablesUpdate } from "@mrtrady/domain/database.types";
 
 export const platformRepo = {
   overview: () => supabase.rpc("platform_overview"),

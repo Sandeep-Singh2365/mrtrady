@@ -1,7 +1,7 @@
 // Repository for the work.md features: global search, support consent, complete-and-invoice,
 // job diary, compliance records (licences, medical, chemicals, weather), calls and snippets.
 import { supabase } from "@/integrations/supabase/client";
-import type { TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesInsert, TablesUpdate } from "@mrtrady/domain/database.types";
 import { unwrap } from "@/lib/data";
 
 export type SearchHit = { kind: "client" | "site" | "job" | "quote" | "invoice"; id: string; label: string; sub: string | null };

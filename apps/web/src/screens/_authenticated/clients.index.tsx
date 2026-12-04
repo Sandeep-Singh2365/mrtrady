@@ -10,7 +10,7 @@ import { useDraft } from "@/lib/useDraft";
 import { AddressInput } from "@/components/AddressInput";
 import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 import { usePagedQuery } from "@/lib/use-paged-query";
 import { FirstRecord, ListState } from "@/components/ListState";
 import { Button } from "@/components/ui/button";

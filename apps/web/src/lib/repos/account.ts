@@ -1,7 +1,7 @@
 import { geocodeSiteLater } from "@/lib/geo";
 /** Client detail, messaging, forms, connections, job reports, personal preferences, two-step login and tax exports. */
 import { supabase } from "@/integrations/supabase/client";
-import type { TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesInsert, TablesUpdate } from "@mrtrady/domain/database.types";
 import { JOB_SELECT, unwrap } from "@/lib/data";
 
 export const accountRepo = {

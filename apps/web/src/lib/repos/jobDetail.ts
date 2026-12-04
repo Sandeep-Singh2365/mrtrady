@@ -1,9 +1,9 @@
 /** Job detail screen: one load for the job and its diary, plus timer, photo and quote commands. */
 import { supabase } from "@/integrations/supabase/client";
 import { JOB_SELECT, unwrap } from "@/lib/data";
-import { parse } from "@/lib/dto";
-import { docInput } from "@/lib/dto";
-import type { TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import { parse } from "@mrtrady/domain/dto";
+import { docInput } from "@mrtrady/domain/dto";
+import type { TablesInsert, TablesUpdate } from "@mrtrady/domain/database.types";
 
 export const jobScreenRepo = {
   update: (id: string, patch: TablesUpdate<"jobs">) => supabase.from("jobs").update(patch).eq("id", id),

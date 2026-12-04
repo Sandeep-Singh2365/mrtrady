@@ -17,7 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 
 export const Route = createFileRoute("/_authenticated/messages")({
   head: () => ({ meta: [{ title: "Messages — Mr Trady" }, { name: "description", content: "Manage messages for your trade business in Mr Trady." }, { property: "og:title", content: "Messages — Mr Trady" }, { property: "og:description", content: "Manage messages for your trade business." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),

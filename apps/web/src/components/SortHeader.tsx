@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import type { Sort } from "@/lib/quickRanges";
+import type { Sort } from "@mrtrady/domain/quickRanges";
 
 /** Clickable table heading: tap to sort ascending, again for descending, again to reset. */
 export function SortHeader({ label, col, sort, onSort, className = "px-4 py-2" }: { label: string; col: string; sort: Sort | undefined; onSort: (col: string) => void; className?: string }) {

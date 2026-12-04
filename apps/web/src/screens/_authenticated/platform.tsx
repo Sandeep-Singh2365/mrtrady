@@ -8,7 +8,7 @@ import { toast } from "@/lib/toast";
 import { format } from "date-fns";
 import { PageHeader } from "@/components/AppShell";
 import { useMe } from "@/lib/auth";
-import { mrr, type Plan } from "@/lib/saas";
+import { mrr, type Plan } from "@mrtrady/domain/saas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

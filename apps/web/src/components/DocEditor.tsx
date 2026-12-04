@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { documentStrategy, type DocumentType } from "@/lib/documents";
-import { discountFrom, money, type DiscountMode } from "@/lib/money";
+import { discountFrom, money, type DiscountMode } from "@mrtrady/domain/money";
 import { DiscountInput } from "@/components/PricingTotals";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

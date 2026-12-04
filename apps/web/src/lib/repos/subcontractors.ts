@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
-import { readPage } from "@/lib/paging";
+import { readPage } from "@mrtrady/domain/paging";
 import { unwrap } from "@/lib/data";
-import type { Tables } from "@/integrations/supabase/types";
+import type { Tables } from "@mrtrady/domain/database.types";
 
 export type SubcontractorBillRow = Tables<"subcontractor_bills"> & {
   jobs: { job_no: number | null; title: string } | null;

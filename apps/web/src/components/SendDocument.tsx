@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/toast";
 import { sendDocument } from "@/lib/send.functions";
-import { deviceLink, sendBody, sendSubject, type SendKind } from "@/lib/sendTemplates";
+import { deviceLink, sendBody, sendSubject, type SendKind } from "@mrtrady/domain/sendTemplates";
 
 export type SendTarget = {
   kind: SendKind; id?: string | undefined; path: string; number?: string | null | undefined; total?: string | null | undefined; due?: string | null | undefined;

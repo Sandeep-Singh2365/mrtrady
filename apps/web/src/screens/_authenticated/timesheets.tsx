@@ -11,12 +11,12 @@ import { PageHeader } from "@/components/AppShell";
 import { Table } from "@/components/Kit";
 import { ClockCard } from "@/components/ClockCard";
 import { fetchAll } from "@/lib/data";
-import { readPage } from "@/lib/paging";
+import { readPage } from "@mrtrady/domain/paging";
 import { usePagedQuery } from "@/lib/use-paged-query";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { useMe } from "@/lib/auth";
-import { downloadCsv, timesheetHours } from "@/lib/accounting";
+import { downloadCsv, timesheetHours } from "@mrtrady/domain/accounting";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 

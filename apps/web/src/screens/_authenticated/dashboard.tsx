@@ -7,7 +7,7 @@ import { PageHeader, StatusPill } from "@/components/AppShell";
 import { JOB_SELECT, useSettings } from "@/lib/data";
 import type { jobsRepo } from "@/lib/repos/jobs";
 import { useMe } from "@/lib/auth";
-import { money, STATUS_LABEL, type JobStatus } from "@/lib/money";
+import { money, STATUS_LABEL, type JobStatus } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { GettingStarted, LicenceAlerts } from "@/components/GettingStarted";
 

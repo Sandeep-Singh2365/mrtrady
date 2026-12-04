@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/AppShell";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { useOrg } from "@/lib/data";
 import { useMe } from "@/lib/auth";
-import { accessState, seatLimit, subscriptionPrice, type Plan } from "@/lib/saas";
+import { accessState, seatLimit, subscriptionPrice, type Plan } from "@mrtrady/domain/saas";
 import { openSubscriptionCheckout } from "@/lib/paddle";
 import { billingPortal } from "@/lib/billing.functions";
 import { Button } from "@/components/ui/button";

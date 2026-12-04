@@ -7,13 +7,13 @@ import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/Modal";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { unwrap } from "@/lib/data";
 import { toast } from "@/lib/toast";
 import { JobPicker } from "@/components/ClientPicker";
 import { workflows, type DocumentLine } from "@/lib/repos/workflows";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 import { Pager } from "@/components/Pager";
 import { MobileRow } from "@/components/MobileTable";
 

@@ -5,7 +5,7 @@ import { createFileRoute } from "@/compat/router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
-import type { TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesUpdate } from "@mrtrady/domain/database.types";
 import { PageHeader } from "@/components/AppShell";
 import { useMe } from "@/lib/auth";
 import { Button } from "@/components/ui/button";

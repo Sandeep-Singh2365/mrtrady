@@ -1,10 +1,10 @@
-import { whenRange, type Sort, type When } from "@/lib/quickRanges";
+import { whenRange, type Sort, type When } from "@mrtrady/domain/quickRanges";
 /** Core business records: clients, invoices, items, certificates, dashboard, onboarding and help. */
 import { supabase } from "@/integrations/supabase/client";
 import { JOB_SELECT } from "@/lib/data";
-import { readPage, searchTerm } from "@/lib/paging";
-import { parse, clientInput, docInput, itemInput, jobInput } from "@/lib/dto";
-import type { TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
+import { parse, clientInput, docInput, itemInput, jobInput } from "@mrtrady/domain/dto";
+import type { TablesInsert, TablesUpdate } from "@mrtrady/domain/database.types";
 
 export const coreRepo = {
   dashboardSummary: () => supabase.rpc("dashboard_summary"),

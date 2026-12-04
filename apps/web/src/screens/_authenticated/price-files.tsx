@@ -5,7 +5,7 @@ import { operationsRepo } from "@/lib/repos/operations";
 import { rows as tableRows } from "@/lib/repos/rows";
 import { PageHeader } from "@/components/AppShell";
 import { Table } from "@/components/Kit";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { parsePriceFile, sellFromCost, type PriceRow } from "@/lib/phase5";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

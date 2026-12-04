@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { billableOrgs, paddleToSub } from "@/lib/saas";
+import { billableOrgs, paddleToSub } from "@mrtrady/domain/saas";
 
 type Item = { quantity: number; price: { importMeta?: { externalId?: string } | null } };
 

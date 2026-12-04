@@ -86,7 +86,7 @@ export const useOrg = () =>
 
 /** Put a file path inside the active business's storage folder. */
 export async function orgPath(path: string) {
-  const { orgFilePath } = await import("./saas");
+  const { orgFilePath } = await import("@mrtrady/domain/saas");
   const org = (await supabase.rpc("current_org_id")).data;
   if (!org) throw new Error("No active business");
   return orgFilePath(org, path);

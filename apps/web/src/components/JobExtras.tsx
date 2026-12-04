@@ -10,7 +10,7 @@ import { Trash2 } from "lucide-react";
 import { expensesRepo, jobFormsRepo, recurringRepo } from "@/lib/repos/fieldWork";
 import { saveOrQueue } from "@/lib/offline";
 import { unwrap } from "@/lib/data";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";

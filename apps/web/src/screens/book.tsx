@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { bookableSlots, type Window } from "@/lib/booking";
-import { depositAmount, money } from "@/lib/money";
+import { depositAmount, money } from "@mrtrady/domain/money";
 import { Check } from "lucide-react";
 
 export const Route = createFileRoute("/book")({

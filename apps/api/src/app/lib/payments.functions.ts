@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { invoiceBalance } from "./accounting";
-import { calcTotals, depositAmount, quoteActiveLines } from "./money";
+import { invoiceBalance } from "@mrtrady/domain/accounting";
+import { calcTotals, depositAmount, quoteActiveLines } from "@mrtrady/domain/money";
 
 const token = z.string().regex(/^[a-f0-9]{32}$/);
 const admin = async () => (await import("@/integrations/supabase/client.server")).supabaseAdmin;

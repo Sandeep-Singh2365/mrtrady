@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { addMonths, format } from "date-fns";
 import { toast } from "@/lib/toast";
 import { jobDetailRepo } from "@/lib/repos/fieldWork";
-import { inWarranty } from "@/lib/phase5b";
+import { inWarranty } from "@mrtrady/domain/phase5b";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 

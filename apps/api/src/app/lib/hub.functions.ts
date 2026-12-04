@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { membershipBilling } from "./phase5b";
+import { membershipBilling } from "@mrtrady/domain/phase5b";
 
 const admin = async () => (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 const integ = () => import("./integrations.server");

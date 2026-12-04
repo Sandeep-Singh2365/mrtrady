@@ -1,6 +1,6 @@
 // Private demo per evaluator: a small, fresh business each visitor can change freely. Expires after 7 days.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database } from "@mrtrady/domain/database.types";
 
 type DB = SupabaseClient<Database>;
 const DAY = 86400000;

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
 import { useMe } from "@/lib/auth";
-import { timesheetHours } from "@/lib/accounting";
+import { timesheetHours } from "@mrtrady/domain/accounting";
 import { Button } from "@/components/ui/button";
 import { timesheetsRepo } from "@/lib/repos/timesheets";
 

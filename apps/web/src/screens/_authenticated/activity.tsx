@@ -2,7 +2,7 @@ import { businessRepo } from "@/lib/repos/business";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage } from "@/lib/paging";
+import { readPage } from "@mrtrady/domain/paging";
 import { createFileRoute } from "@/compat/router";
 import { useState } from "react";
 import { format } from "date-fns";

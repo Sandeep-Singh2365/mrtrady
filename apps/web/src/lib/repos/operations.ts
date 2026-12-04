@@ -1,6 +1,6 @@
 /** Reads for tools, contracts, service plans and supplier price files. */
 import { supabase } from "@/integrations/supabase/client";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 
 export const operationsRepo = {
   toolsPage: (search: string, from: number, to: number) => {

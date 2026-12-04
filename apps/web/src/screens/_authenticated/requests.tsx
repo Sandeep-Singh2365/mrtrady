@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage, searchTerm } from "@/lib/paging";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 import { workflows } from "@/lib/repos/workflows";
 import { invalidateFor } from "@/lib/queryKeys";
 import { save } from "@/lib/save";

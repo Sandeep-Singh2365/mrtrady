@@ -1,8 +1,8 @@
 // Document strategies: everything that differs between quotes, invoices, purchase orders, credit notes
 // and variations lives in one entry here. Shared screens (DocEditor, printing, totals) ask the strategy
 // instead of branching on the document type.
-import { calcTotals, type Line } from "@/lib/money";
-import type { DocKind } from "@/lib/stateMachines";
+import { calcTotals, type Line } from "@mrtrady/domain/money";
+import type { DocKind } from "@mrtrady/domain/stateMachines";
 
 export type TaxRule = { id: string; label: string; rate: number };
 /** Pluggable tax rules; a business picks one (or uses its settings rate). */

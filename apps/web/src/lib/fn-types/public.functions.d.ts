@@ -49,7 +49,7 @@ export declare const getPublicQuote: import("@/compat/server-fn").ServerFn<{
         doc_footer: string | null;
         payment_details: string | null;
         show_payment_slip: boolean;
-        doc_show: import("@/integrations/supabase/types").Json;
+        doc_show: import("@mrtrady/domain/database.types").Json;
         abn: string | null;
         payid: string | null;
         bpay_biller: string | null;
@@ -163,7 +163,7 @@ export declare const getPortal: import("@/compat/server-fn").ServerFn<{
         doc_footer: string | null;
         payment_details: string | null;
         show_payment_slip: boolean;
-        doc_show: import("@/integrations/supabase/types").Json;
+        doc_show: import("@mrtrady/domain/database.types").Json;
         abn: string | null;
         payid: string | null;
         bpay_biller: string | null;
@@ -198,7 +198,7 @@ export declare const getFeedbackJob: import("@/compat/server-fn").ServerFn<{
         doc_footer: string | null;
         payment_details: string | null;
         show_payment_slip: boolean;
-        doc_show: import("@/integrations/supabase/types").Json;
+        doc_show: import("@mrtrady/domain/database.types").Json;
         abn: string | null;
         payid: string | null;
         bpay_biller: string | null;
@@ -241,7 +241,7 @@ export declare const getBookingPage: import("@/compat/server-fn").ServerFn<{
     email: string | null;
     address: string | null;
     booking_enabled: boolean;
-    booking_windows: import("@/integrations/supabase/types").Json;
+    booking_windows: import("@mrtrady/domain/database.types").Json;
     booking_capacity: number;
     default_deposit_pct: number;
     tax_rate: number;
@@ -293,7 +293,7 @@ export declare const getTracking: import("@/compat/server-fn").ServerFn<{
         doc_footer: string | null;
         payment_details: string | null;
         show_payment_slip: boolean;
-        doc_show: import("@/integrations/supabase/types").Json;
+        doc_show: import("@mrtrady/domain/database.types").Json;
         abn: string | null;
         payid: string | null;
         bpay_biller: string | null;

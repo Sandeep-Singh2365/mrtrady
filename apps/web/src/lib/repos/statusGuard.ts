@@ -1,6 +1,6 @@
 // Status changes for any record go through here so the allowed-moves table is never bypassed by a screen.
 import { supabase } from "@/integrations/supabase/client";
-import { canTransition, type DocKind } from "@/lib/stateMachines";
+import { canTransition, type DocKind } from "@mrtrady/domain/stateMachines";
 
 const TABLE: Record<DocKind, "jobs" | "quotes" | "invoices" | "purchase_orders" | "subcontractor_bills" | "contracts" | "service_plans" | "campaigns"> = {
   job: "jobs", quote: "quotes", invoice: "invoices", purchase_order: "purchase_orders", subcontractor_bill: "subcontractor_bills", contract: "contracts", service_plan: "service_plans", campaign: "campaigns",

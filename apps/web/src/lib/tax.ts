@@ -1,5 +1,5 @@
 // AU/NZ tax reporting helpers: BAS/GST summary, TPAR, and accounting-software CSV exports.
-import { calcTotals, type Line } from "./money";
+import { calcTotals, type Line } from "@mrtrady/domain/money";
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 

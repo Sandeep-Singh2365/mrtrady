@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { keys } from "@/lib/queryKeys";
 import { addDays, differenceInDays, format } from "date-fns";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 import { projectsRepo } from "@/lib/repos/projects";

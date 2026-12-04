@@ -2,7 +2,7 @@ import { keys } from "@/lib/queryKeys";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { X } from "lucide-react";
-import { normalizeTags } from "@/lib/phase5b";
+import { normalizeTags } from "@mrtrady/domain/phase5b";
 import { tagsRepo } from "@/lib/repos/tags";
 import { toast } from "@/lib/toast";
 

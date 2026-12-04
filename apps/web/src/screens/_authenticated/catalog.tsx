@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/AppShell";
 import { Del, QuickAdd } from "@/components/Kit";
 import { unwrap } from "@/lib/data";
 import { useMe } from "@/lib/auth";
-import { money } from "@/lib/money";
+import { money } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/catalog")({

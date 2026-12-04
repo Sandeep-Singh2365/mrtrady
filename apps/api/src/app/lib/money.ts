@@ -1,2 +1,2 @@
-// Shared module from the web app (kept in one place).
-export * from "../../../../web/src/lib/money";
+// Shared rule module; the implementation lives in packages/domain.
+export * from "@mrtrady/domain/money";

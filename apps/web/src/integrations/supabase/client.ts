@@ -4,7 +4,7 @@
 //   supabase.auth.*                    ->  /api/auth/*                  (httpOnly cookie session)
 //   supabase.storage.from(bucket).*    ->  /api/storage/*               (S3/R2, same access rules)
 import { PostgrestClient } from "@supabase/postgrest-js";
-import type { Database } from "./types";
+import type { Database } from "@mrtrady/domain/database.types";
 
 const API = process.env["NEXT_PUBLIC_API_BASE"] ?? "";   // "" = same origin (Next.js proxies /api to NestJS)
 const origin = () => (typeof window === "undefined" ? process.env["PUBLIC_APP_URL"] ?? "" : window.location.origin);

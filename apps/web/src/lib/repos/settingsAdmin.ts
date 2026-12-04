@@ -1,6 +1,6 @@
 /** Reads and multi-column commands for setup, staff, customise and document detail screens. */
 import { supabase } from "@/integrations/supabase/client";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database } from "@mrtrady/domain/database.types";
 
 type OrgRole = Database["public"]["Enums"] extends { org_role: infer R } ? R : string;
 

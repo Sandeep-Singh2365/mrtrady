@@ -1,7 +1,7 @@
 /** Stock, payroll, business settings, timesheets and the message outbox. */
 import { supabase } from "@/integrations/supabase/client";
-import type { TablesUpdate } from "@/integrations/supabase/types";
-import { readPage, searchTerm } from "@/lib/paging";
+import type { TablesUpdate } from "@mrtrady/domain/database.types";
+import { readPage, searchTerm } from "@mrtrady/domain/paging";
 
 export const backOfficeRepo = {
   stockItemsPage(search: string, a: number, b: number) {

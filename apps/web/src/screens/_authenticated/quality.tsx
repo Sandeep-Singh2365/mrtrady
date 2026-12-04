@@ -8,10 +8,10 @@ import { unwrap } from "@/lib/data";
 import { qk, keys } from "@/lib/queryKeys";
 
 type QualitySummary = { ratings: number[]; months: { m: string; ratings: number[] }[]; staff: { name: string; ratings: number[] }[]; comments: { rating: number; comment: string; job_no: number | null }[]; callbacks: number; warranty: number; rate: number };
-import { nps } from "@/lib/phase5b";
+import { nps } from "@mrtrady/domain/phase5b";
 import { Pager } from "@/components/Pager";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { readPage } from "@/lib/paging";
+import { readPage } from "@mrtrady/domain/paging";
 
 export const Route = createFileRoute("/_authenticated/quality")({
   head: () => ({ meta: [{ title: "Satisfaction & callbacks — Mr Trady" }] }),

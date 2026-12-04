@@ -3,7 +3,7 @@
  * screens. Keeps screens free of database-client calls; RLS remains the security boundary.
  */
 import { supabase } from "@/integrations/supabase/client";
-import type { Database, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import type { Database, TablesInsert, TablesUpdate } from "@mrtrady/domain/database.types";
 
 type Table = keyof Database["public"]["Tables"];
 type Result = PromiseLike<{ error: { message: string } | null }>;

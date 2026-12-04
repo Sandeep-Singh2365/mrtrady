@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/data";
-import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
+import type { Tables, TablesUpdate } from "@mrtrady/domain/database.types";
 
 export const plansRepo = {
   save: async (id: string, patch: TablesUpdate<"plans">) => unwrap(await supabase.from("plans").update(patch).eq("id", id)),
