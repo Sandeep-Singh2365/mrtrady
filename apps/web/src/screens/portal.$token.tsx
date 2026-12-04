@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { DocEditor } from "@/components/DocEditor";
 import type { DocBusiness } from "@/lib/docLayout";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, Link } from "@/compat/router";
+import { defineScreen, Link } from "@/lib/navigation";
 import { useQuery } from "@/lib/query";
 import { format } from "date-fns";
 import { getPortal } from "@/lib/procedures/public";
@@ -15,7 +15,7 @@ import { paymentsEnabled, payInvoice } from "@/lib/procedures/payments";
 import { Button } from "@/components/ui/button";
 import { hubRequestWork, hubUpdateDetails } from "@/lib/procedures/hub";
 
-export const Route = createFileRoute("/portal/$token")({
+export const Route = defineScreen("/portal/$token")({
   head: () => ({
     meta: [
       { title: "Client portal — Mr Trady" },

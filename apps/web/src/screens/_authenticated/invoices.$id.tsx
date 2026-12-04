@@ -1,7 +1,7 @@
 import { keys } from "@/lib/queryKeys";
 import { workflows } from "@/lib/repos/workflows";
 import { CustomFields, CustomFieldsPrint } from "@/components/CustomFields";
-import { createFileRoute, Link } from "@/compat/router";
+import { defineScreen, Link } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { documentDetailRepo } from "@/lib/repos/settingsAdmin";
 import { useDocumentContext, useInvoiceDetail } from "@/components/containers/documentDetail";
@@ -20,7 +20,7 @@ import { ShareLink } from "@/components/Kit";
 import { SendButton } from "@/components/SendDocument";
 import { money } from "@mrtrady/domain/money";
 
-export const Route = createFileRoute("/_authenticated/invoices/$id")({
+export const Route = defineScreen("/_authenticated/invoices/$id")({
   head: () => ({ meta: [{ title: "Invoice — Mr Trady" }] }),
   component: InvoicePage,
 });

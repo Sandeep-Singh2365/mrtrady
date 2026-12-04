@@ -1,6 +1,6 @@
 import { keys } from "@/lib/queryKeys";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "@/compat/router";
+import { useNavigate } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { startOfDay, endOfDay } from "date-fns";
 import { toast } from "@/lib/toast";

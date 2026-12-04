@@ -1,6 +1,6 @@
 import { scheduleRepo } from "@/lib/repos/schedule";
 import { rescheduleJob } from "@/lib/schedule";
-import { createFileRoute, Link, ClientOnly } from "@/compat/router";
+import { defineScreen, Link, ClientOnly } from "@/lib/navigation";
 import { useQueryClient } from "@/lib/query";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ensureSiteCoords } from "@/lib/geo";
@@ -18,7 +18,7 @@ import { DayAgenda } from "@/components/DayAgenda";
 const JobsMap = lazy(() => import("@/components/JobsMap"));
 type MapPin = import("@/components/JobsMap").MapPin;
 
-export const Route = createFileRoute("/_authenticated/dispatch")({
+export const Route = defineScreen("/_authenticated/dispatch")({
   head: () => ({ meta: [{ title: "Dispatch board — Mr Trady" }] }),
   component: Dispatch,
 });

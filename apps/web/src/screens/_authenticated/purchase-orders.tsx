@@ -2,7 +2,7 @@ import { listsRepo } from "@/lib/repos/lists";
 import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@/lib/query";
-import { createFileRoute, Link } from "@/compat/router";
+import { defineScreen, Link } from "@/lib/navigation";
 import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +17,7 @@ import { readPage, searchTerm } from "@mrtrady/domain/paging";
 import { Pager } from "@/components/Pager";
 import { MobileRow } from "@/components/MobileTable";
 
-export const Route = createFileRoute("/_authenticated/purchase-orders")({
+export const Route = defineScreen("/_authenticated/purchase-orders")({
   head: () => ({ meta: [{ title: "Purchase orders — Mr Trady" }] }),
   component: PurchaseOrders,
 });

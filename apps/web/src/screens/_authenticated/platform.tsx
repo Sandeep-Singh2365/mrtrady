@@ -1,7 +1,7 @@
 import { supportRepo } from "@/lib/repos/support";
 import { platformRepo } from "@/lib/repos/platform";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, useNavigate } from "@/compat/router";
+import { defineScreen, useNavigate } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { resetDemoData } from "@/lib/procedures/demo";
 import { CompanyDetails, OrgFeatureOverrides, PlanManager } from "@/components/PlanManager";
 
-export const Route = createFileRoute("/_authenticated/platform")({
+export const Route = defineScreen("/_authenticated/platform")({
   head: () => ({ meta: [{ title: "Platform admin — Mr Trady" }] }),
   component: Platform,
 });

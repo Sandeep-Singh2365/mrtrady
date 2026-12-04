@@ -1,5 +1,5 @@
 import { coreRepo } from "@/lib/repos/core";
-import { createFileRoute, Link } from "@/compat/router";
+import { defineScreen, Link } from "@/lib/navigation";
 import { useQuery } from "@/lib/query";
 import { format, startOfMonth, subMonths } from "date-fns";
 import { PageHeader } from "@/components/AppShell";
@@ -13,7 +13,7 @@ import { Pager } from "@/components/Pager";
 import { usePagedQuery } from "@/lib/use-paged-query";
 import { readPage } from "@mrtrady/domain/paging";
 
-export const Route = createFileRoute("/_authenticated/quality")({
+export const Route = defineScreen("/_authenticated/quality")({
   head: () => ({ meta: [{ title: "Satisfaction & callbacks — Mr Trady" }] }),
   component: Quality,
 });

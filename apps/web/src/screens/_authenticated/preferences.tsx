@@ -1,7 +1,7 @@
 import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
 import { StaffCompliance } from "@/components/StaffCompliance";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
@@ -15,7 +15,7 @@ import { connectionsReady, testPush } from "@/lib/procedures/connections";
 import { disablePush, enablePush, pushSupported } from "@/lib/push";
 import { deleteMyAccount } from "@/lib/procedures/account";
 
-export const Route = createFileRoute("/_authenticated/preferences")({
+export const Route = defineScreen("/_authenticated/preferences")({
   head: () => ({ meta: [{ title: "My preferences — Mr Trady" }, { name: "description", content: "Your profile, alerts, start page and availability." }] }),
   component: Preferences,
 });

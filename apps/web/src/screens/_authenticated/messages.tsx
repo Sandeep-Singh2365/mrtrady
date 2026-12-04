@@ -2,7 +2,7 @@ import { backOfficeRepo } from "@/lib/repos/backOffice";
 import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
 import { getChannelStatus, sendOutbox } from "@/lib/procedures/messaging";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
@@ -18,7 +18,7 @@ import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
 import { readPage, searchTerm } from "@mrtrady/domain/paging";
 
-export const Route = createFileRoute("/_authenticated/messages")({
+export const Route = defineScreen("/_authenticated/messages")({
   head: () => ({ meta: [{ title: "Messages — Mr Trady" }, { name: "description", content: "Manage messages for your trade business in Mr Trady." }, { property: "og:title", content: "Messages — Mr Trady" }, { property: "og:description", content: "Manage messages for your trade business." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Messages,
 });

@@ -1,7 +1,7 @@
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { CTA, Hero, MarketingLayout, meta } from "@/components/Marketing";
 
-export const Route = createFileRoute("/about")({
+export const Route = defineScreen("/about")({
   head: () => meta("About Mr Trady", "Mr Trady is job management software made for small and growing trade businesses in Australia and New Zealand."),
   component: About,
 });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "@/compat/router";
+import { useNavigate } from "@/lib/navigation";
 import { useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";

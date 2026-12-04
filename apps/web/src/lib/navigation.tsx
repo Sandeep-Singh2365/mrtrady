@@ -1,5 +1,6 @@
 "use client";
-// Drop-in replacement for the parts of "@tanstack/react-router" the screens use, built on Next.js navigation.
+// Screen definitions and navigation (Link, useNavigate, params, search) on top of Next.js navigation.
+// Paths use $name placeholders ("/jobs/$id") with params; search params are typed objects.
 // Keeps the original screen code unchanged: <Link to="/jobs/$id" params={{ id }} search={{ tab: "notes" }}>,
 // useNavigate()({ to, params, search }), Route.useParams(), Route.useSearch(), useRouterState({ select }), ...
 import NextLink from "next/link";
@@ -11,7 +12,7 @@ type SearchObj = Record<string, unknown>;
 type SearchArg = SearchObj | true | ((prev: SearchObj) => SearchObj) | undefined;
 export type NavigateOptions = { to?: string | undefined; href?: string | undefined; params?: Record<string, string | number | undefined> | undefined; search?: SearchArg; hash?: string | undefined; replace?: boolean | undefined; resetScroll?: boolean | undefined; from?: string | undefined };
 
-// ---------- search params: same rules as TanStack's default (JSON for non-strings) ----------
+// ---------- search params: strings as-is, other values as JSON ----------
 export function parseSearch(qs: string | URLSearchParams): SearchObj {
   const sp = typeof qs === "string" ? new URLSearchParams(qs.startsWith("?") ? qs.slice(1) : qs) : qs;
   const out: SearchObj = {};
@@ -111,7 +112,7 @@ export function useRouter() {
   const searchStr = typeof window === "undefined" ? "" : window.location.search;
   return {
     navigate,
-    /** Re-runs data loading: refetch active queries (TanStack's router.invalidate()). */
+    /** Re-runs data loading: refetch the queries on screen. */
     invalidate: () => { void queryClient.invalidateQueries(); router.refresh(); return Promise.resolve(); },
     history: { back: () => router.back(), forward: () => router.forward(), go: (n: number) => window.history.go(n), canGoBack: () => typeof window !== "undefined" && window.history.length > 1 },
     state: { location: { pathname: cur.pathname, search: cur.search, searchStr, href: cur.pathname + searchStr } },
@@ -185,13 +186,13 @@ export type RouteOptions = {
   ssr?: boolean | "data-only";
   [k: string]: unknown;
 };
-export type FileRoute = {
+export type ScreenDefinition = {
   id: string; fullPath: string; options: RouteOptions;
   useParams: <T = any>() => T; useSearch: <T = any>() => T; useRouteContext: () => { queryClient: typeof queryClient }; useLoaderData: () => undefined;
   useNavigate: () => ReturnType<typeof useNavigate>;
 };
-export function createFileRoute(path: string) {
-  return (options: RouteOptions): FileRoute => ({
+export function defineScreen(path: string) {
+  return (options: RouteOptions): ScreenDefinition => ({
     id: path,
     fullPath: buildPath(path),
     options,
@@ -209,11 +210,10 @@ export function createFileRoute(path: string) {
     useNavigate: () => useNavigate(),
   });
 }
-export const createLazyFileRoute = createFileRoute;
 export type ErrorComponentProps = { error: Error; reset: () => void };
 
 /** Renders a file route as a Next.js page: runs beforeLoad (auth redirects), applies head() title/description. */
-export function RouteView({ route }: { route: FileRoute }) {
+export function ScreenView({ route }: { route: ScreenDefinition }) {
   const params = useParams();
   const navigate = useNavigate();
   const [allowed, setAllowed] = useState(!route.options.beforeLoad);

@@ -1,7 +1,7 @@
 import { procedure } from "../../rpc/procedure";
 import { z } from "zod";
 
-// Google Places API (New), called directly with a server-side key (was routed through Lovable's connector gateway).
+// Google Places API (New), called directly with a server-side key .
 const GATEWAY = "https://places.googleapis.com";
 function creds() {
   const maps = process.env["GOOGLE_MAPS_API_KEY"];

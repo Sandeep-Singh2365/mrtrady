@@ -1,7 +1,7 @@
 import { ReadOnlyGuard, WriteActions } from "@/components/ReadOnlyGuard";
 import { keys } from "@/lib/queryKeys";
 import { useStackLabels } from "@/lib/stackLabels";
-import { Link, Outlet, useNavigate, useRouter, useRouterState } from "@/compat/router";
+import { Link, Outlet, useNavigate, useRouter, useRouterState } from "@/lib/navigation";
 import { useQueryClient } from "@/lib/query";
 import {
   LayoutDashboard,

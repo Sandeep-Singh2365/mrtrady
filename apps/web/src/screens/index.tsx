@@ -1,9 +1,9 @@
-import { createFileRoute, Link } from "@/compat/router";
+import { defineScreen, Link } from "@/lib/navigation";
 import { CalendarDays, FileText, Smartphone, Receipt, ShieldCheck, MapPinned, Calculator, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CTA, Hero, MarketingLayout, meta } from "@/components/Marketing";
 
-export const Route = createFileRoute("/")({
+export const Route = defineScreen("/")({
   head: () => meta("Mr Trady — Job management software for Australian & NZ tradies", "Quote, schedule, dispatch, invoice and get paid from one app. Built for AU/NZ trades with GST, ABA files, safety forms and certificates. 14-day free trial."),
   component: Landing,
 });

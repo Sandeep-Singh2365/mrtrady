@@ -1,8 +1,8 @@
-import { createFileRoute, Link, useNavigate } from "@/compat/router";
+import { defineScreen, Link, useNavigate } from "@/lib/navigation";
 import { useEffect, useState } from "react";
 import { openHub } from "@/lib/procedures/hub";
 
-export const Route = createFileRoute("/hub/$token")({
+export const Route = defineScreen("/hub/$token")({
   head: () => ({ meta: [{ title: "Opening your Client Hub — Mr Trady" }, { name: "description", content: "Signing you in to your Client Hub." }, { property: "og:title", content: "Client Hub — Mr Trady" }, { property: "og:description", content: "Signing you in to your Client Hub." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: OpenHub,
 });

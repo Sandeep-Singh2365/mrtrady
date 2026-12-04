@@ -1,7 +1,7 @@
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { CompanyIdentity, Hero, MarketingLayout, meta } from "@/components/Marketing";
 
-export const Route = createFileRoute("/privacy")({
+export const Route = defineScreen("/privacy")({
   head: () => meta("Privacy policy — Mr Trady", "How Mr Trady collects, stores and protects your business and customer information under the Australian Privacy Principles."),
   component: Privacy,
 });

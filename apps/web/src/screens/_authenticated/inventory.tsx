@@ -1,6 +1,6 @@
 import { backOfficeRepo } from "@/lib/repos/backOffice";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
-export const Route = createFileRoute("/_authenticated/inventory")({
+export const Route = defineScreen("/_authenticated/inventory")({
   head: () => ({ meta: [{ title: "Inventory — Mr Trady" }] }),
   component: Inventory,
 });

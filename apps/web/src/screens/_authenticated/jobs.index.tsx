@@ -5,7 +5,7 @@ import { keys } from "@/lib/queryKeys";
 import { SavedFilters } from "@/components/SavedFilters";
 import { ContactActions } from "@/components/ContactActions";
 import { MicButton } from "@/components/MicButton";
-import { createFileRoute, Link, useNavigate } from "@/compat/router";
+import { defineScreen, Link, useNavigate } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { jobFormsRepo } from "@/lib/repos/fieldWork";
 import { useState } from "react";
@@ -38,7 +38,7 @@ import { clientsRepo } from "@/lib/repos/clients";
 import { schedulePresets, toLocalInput } from "@/lib/schedulePresets";
 import { Pager } from "@/components/Pager";
 
-export const Route = createFileRoute("/_authenticated/jobs/")({
+export const Route = defineScreen("/_authenticated/jobs/")({
   validateSearch: (s: Record<string, unknown>): { status?: string | undefined; q?: string | undefined; new?: boolean | undefined; when?: When | undefined; sort?: string | undefined; view?: "list" | "calendar" | "map" | undefined } => ({
     when: (Object.keys(WHEN_LABEL) as When[]).includes(s["when"] as When) ? (s["when"] as When) : undefined,
     sort: typeof s["sort"] === "string" ? (s["sort"] as string) : undefined,

@@ -6,7 +6,7 @@ import { TagPicker } from "@/components/Tags";
 import { ContactActions } from "@/components/ContactActions";
 import { CopyButton } from "@/components/FieldBar";
 import { BillToPicker } from "@/components/BillToPicker";
-import { createFileRoute, Link } from "@/compat/router";
+import { defineScreen, Link } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
@@ -25,7 +25,7 @@ import { ClientAssets, ClientContacts, ClientTimeline } from "@/components/Clien
 import { Attachments } from "@/components/JobPhase4";
 import { officeHubLink } from "@/lib/procedures/hub";
 
-export const Route = createFileRoute("/_authenticated/clients/$id")({
+export const Route = defineScreen("/_authenticated/clients/$id")({
   head: () => ({ meta: [{ title: "Client — Mr Trady" }] }),
   component: ClientPage,
 });
@@ -36,7 +36,7 @@ function ClientPage() {
   const [newJob, setNewJob] = useState(false);
   const [site, setSite] = useState({ label: "", address: "" });
   const { data } = useQuery({
-    queryKey: [keys.client, id],
+    queryKey: [keys.client, id, "page"], // own suffix: ClientPicker caches ["client", id] in a different shape
     queryFn: async () => {
       return accountRepo.clientDetail(id);
     },

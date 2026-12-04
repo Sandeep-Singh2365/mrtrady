@@ -1,7 +1,7 @@
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { CTA, Hero, MarketingLayout, meta } from "@/components/Marketing";
 
-export const Route = createFileRoute("/compare")({
+export const Route = defineScreen("/compare")({
   head: () => meta("Compare Mr Trady vs ServiceM8, Tradify, Jobber and simPRO", "See how Mr Trady compares on pricing, accounting, safety forms, projects and multi-business support."),
   component: Compare,
 });

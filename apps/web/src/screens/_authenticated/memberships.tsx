@@ -1,7 +1,7 @@
 import { rows } from "@/lib/repos/rows";
 import { businessRepo } from "@/lib/repos/business";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";
@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { startMembershipBilling } from "@/lib/procedures/hub";
 
-export const Route = createFileRoute("/_authenticated/memberships")({
+export const Route = defineScreen("/_authenticated/memberships")({
   head: () => ({ meta: [{ title: "Memberships — Mr Trady" }] }),
   component: Memberships,
 });

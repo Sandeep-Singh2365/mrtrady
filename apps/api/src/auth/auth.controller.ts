@@ -136,7 +136,7 @@ export class AuthController {
   }
 
   // ---------- two-step sign-in (authenticator app codes) ----------
-  /** Assurance level of this session and the level the user can reach (Supabase getAuthenticatorAssuranceLevel). */
+  /** Assurance level of this session and the level the user can reach (same shape as the common auth-client getAuthenticatorAssuranceLevel). */
   @Get("aal")
   async aal(@Req() req: Request, @Res() res: Response) {
     const { claims } = await claimsFrom(req, { allowPartial: true });
@@ -184,7 +184,7 @@ export class AuthController {
     } catch (e) { return fail(res, e); }
   }
 
-  /** Removes a factor. Removing a working authenticator needs a session that already passed a code (as Supabase). */
+  /** Removes a factor. Removing a working authenticator needs a session that already passed a code. */
   @Delete("factors/:id")
   async unenroll(@Req() req: Request, @Res() res: Response, @Param("id") id: string) {
     try {
@@ -201,7 +201,7 @@ export class AuthController {
     } catch (e) { return fail(res, e); }
   }
 
-  // ---------- Google sign-in (replaces Lovable's OAuth broker) ----------
+  // ---------- Google sign-in ----------
   @Get("oauth/google")
   async google(@Res() res: Response, @Query("redirect") redirect?: string) {
     const id = process.env["GOOGLE_CLIENT_ID"];

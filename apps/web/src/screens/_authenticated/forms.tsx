@@ -1,7 +1,7 @@
 import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
 import type { Rules } from "@/lib/conditionalForms";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
@@ -11,7 +11,7 @@ import { unwrap } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/forms")({
+export const Route = defineScreen("/_authenticated/forms")({
   head: () => ({ meta: [{ title: "Forms & checklists — Mr Trady" }] }),
   component: Forms,
 });

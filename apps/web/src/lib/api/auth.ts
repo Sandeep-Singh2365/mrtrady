@@ -103,7 +103,7 @@ export const auth = {
     void loadUser().then((u) => cb("INITIAL_SESSION", sessionOf(u)));
     return { data: { subscription: { unsubscribe: () => listeners.delete(cb) } } };
   },
-  // Two-step sign-in with an authenticator app (TOTP). Same shapes as supabase.auth.mfa.
+  // Two-step sign-in with an authenticator app (TOTP). 
   mfa: {
     async listFactors() {
       const r = await apiFetch("/api/auth/factors");

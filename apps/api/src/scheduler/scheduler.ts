@@ -5,7 +5,7 @@ import { matchRoute } from "../webhooks/webhooks.controller";
 import { als } from "../common/request-context";
 
 /**
- * Scheduled work (replaces pg_cron + Lovable's scheduler):
+ * Scheduled work :
  *  1. SQL jobs stored by cron.schedule(...) in the migrations (cron.job table), each on its UTC schedule.
  *  2. The dispatcher (/api/public/cron/dispatch: push alerts, email/SMS outbox, accounting sync), at most every 2 minutes.
  * runTick() is safe to call from anywhere, any number of times: a Postgres advisory lock lets one caller

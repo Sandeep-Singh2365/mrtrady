@@ -1,5 +1,5 @@
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
@@ -8,7 +8,7 @@ import { getContract, signContract } from "@/lib/procedures/hub";
 import { SignaturePad } from "@/components/SignaturePad";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/sign/$token")({
+export const Route = defineScreen("/sign/$token")({
   head: () => ({ meta: [{ title: "Sign contract — Mr Trady" }, { name: "description", content: "Review and sign your contract online." }, { property: "og:title", content: "Sign contract — Mr Trady" }, { property: "og:description", content: "Review and sign your contract online." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: SignPage,
 });

@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@/compat/router";
+import { defineScreen, useNavigate } from "@/lib/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
 import { auth } from "@/lib/api/auth";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export const Route = createFileRoute("/auth")({
+export const Route = defineScreen("/auth")({
   validateSearch: (s: Record<string, unknown>): { invite?: string; signup?: boolean } => {
     const o: { invite?: string; signup?: boolean } = {};
     if (typeof s["invite"] === "string" && /^[a-f0-9]{32}$/.test(s["invite"])) o.invite = s["invite"];

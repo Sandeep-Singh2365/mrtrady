@@ -50,6 +50,14 @@ unchanged; scheduler runs all 7 SQL jobs; 16 main screens load with data in a re
 
 ## Rules for future changes
 
-- Database: new migration file, `npm run db:migrate`, then regenerate `apps/web/src/integrations/supabase/types.ts` (Prompt P-TYPES).
+- Database: new migration file, `npm run db:migrate`, then regenerate `packages/domain/src/database.types.ts` (see docs/PROMPTS.md).
 - Server function: edit in `apps/api/src/app/lib`, then `npm run gen`.
 - New screen: `apps/web/src/screens/<path>.tsx` with `createFileRoute("/<path>")({ component })`, then `node scripts/port-web.mjs`.
+
+## Phase 2 (Dec 2026): native data layer
+The compatibility layers above are gone:
+- Browser database queries (356 methods) moved to NestJS modules (`apps/api/src/modules/*/*.repository.ts`); the browser calls
+  named operations at `/api/rpc/<namespace>.<method>`. The generic `/api/data` route is closed.
+- Server functions (42) became `procedure(...)` definitions in `*.procedures.ts`; webhooks became `defineWebhook(...)` files.
+- TanStack Query replaced by the app's own cache (`apps/web/src/lib/query`); the router layer renamed to `@/lib/navigation`.
+- Shared code moved to `packages/domain`. Verified with before/after captures of 88 screens (scripts/refactor).

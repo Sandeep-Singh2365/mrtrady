@@ -1,4 +1,4 @@
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { requestHubLink } from "@/lib/procedures/hub";
@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 
 const title = "Client Hub sign-in — Mr Trady";
 const description = "Sign in with your email to see your jobs, quotes, invoices and visits.";
-export const Route = createFileRoute("/hub/")({
+export const Route = defineScreen("/hub/")({
   head: () => ({ meta: [{ title }, { name: "description", content: description }, { property: "og:title", content: title }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: HubSignIn,
 });

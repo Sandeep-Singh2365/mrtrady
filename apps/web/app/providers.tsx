@@ -4,7 +4,7 @@ import { QueryClientProvider } from "@/lib/query";
 import { useEffect, type ReactNode } from "react";
 import { queryClient } from "@/lib/query/app-client";
 import { usePathname } from "next/navigation";
-import { useRouter } from "@/compat/router";
+import { useRouter } from "@/lib/navigation";
 import { auth } from "@/lib/api/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { PoweredBy } from "@/components/PoweredBy";

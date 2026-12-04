@@ -1,11 +1,11 @@
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery } from "@/lib/query";
 import { addMinutes, format, formatDistanceToNow } from "date-fns";
 import { getTracking } from "@/lib/procedures/public";
 import { distanceKm, liveEtaMinutes } from "@/lib/location";
 
-export const Route = createFileRoute("/track/$token")({
+export const Route = defineScreen("/track/$token")({
   head: () => ({
     meta: [
       { title: "Track your technician — Mr Trady" },

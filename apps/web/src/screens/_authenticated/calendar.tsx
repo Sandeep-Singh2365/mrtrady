@@ -1,7 +1,7 @@
 import { scheduleRepo } from "@/lib/repos/schedule";
 import { keys } from "@/lib/queryKeys";
 import { rescheduleJob } from "@/lib/schedule";
-import { createFileRoute, Link } from "@/compat/router";
+import { defineScreen, Link } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { addDays, format, startOfDay } from "date-fns";
@@ -11,7 +11,7 @@ import { unwrap, useStaff } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { DayAgenda } from "@/components/DayAgenda";
 
-export const Route = createFileRoute("/_authenticated/calendar")({
+export const Route = defineScreen("/_authenticated/calendar")({
   head: () => ({ meta: [{ title: "Calendar — Mr Trady" }] }),
   component: Calendar,
 });

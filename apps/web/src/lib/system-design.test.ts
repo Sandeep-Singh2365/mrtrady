@@ -85,6 +85,6 @@ describe("architecture guards", () => {
   });
   it("custom fields and pickers use repositories, not the database client", () => {
     for (const f of ["src/components/CustomFields.tsx", "src/components/ClientPicker.tsx", "src/lib/documents.ts", "src/lib/fieldTypes.tsx"])
-      expect(readFileSync(f, "utf8")).not.toMatch(/integrations\/supabase\/client/);
+      expect(readFileSync(f, "utf8")).not.toMatch(/@\/lib\/api\/(http|rpc)|\.from\(\s*["'][a-z_]+["']/);
   });
 });

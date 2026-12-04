@@ -1,6 +1,6 @@
 import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
@@ -12,7 +12,7 @@ import { downloadCsv } from "@mrtrady/domain/accounting";
 import { basQuarters, basSummary, financialYear, tparRows, xeroInvoiceRows } from "@/lib/tax";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/_authenticated/tax-reports")({
+export const Route = defineScreen("/_authenticated/tax-reports")({
   head: () => ({ meta: [{ title: "Tax reports & accounting sync — Mr Trady" }] }),
   component: TaxReports,
 });

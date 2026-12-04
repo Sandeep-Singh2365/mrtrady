@@ -1,6 +1,6 @@
 import { backOfficeRepo } from "@/lib/repos/backOffice";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useEffect, useState } from "react";
 import { endOfWeek, format, startOfWeek, subWeeks } from "date-fns";
@@ -14,7 +14,7 @@ import { abaFile, awardPay, type AbaPayee } from "@/lib/phase5";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/payroll")({
+export const Route = defineScreen("/_authenticated/payroll")({
   head: () => ({ meta: [{ title: "Payroll & bank payments — Mr Trady" }] }),
   component: Payroll,
 });

@@ -9,7 +9,7 @@ const getEnv = (key: string): string => {
 export { EventName };
 export type PaddleEnv = "sandbox" | "live";
 
-// Paddle API directly (was routed through Lovable's connector gateway).
+// Paddle API, called directly with the server-side key.
 const baseUrl = (env: PaddleEnv) => (env === "sandbox" ? "https://sandbox-api.paddle.com" : "https://api.paddle.com");
 
 export function getConnectionApiKey(env: PaddleEnv): string {

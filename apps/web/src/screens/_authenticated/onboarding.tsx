@@ -1,5 +1,5 @@
 import { coreRepo } from "@/lib/repos/core";
-import { createFileRoute, useNavigate } from "@/compat/router";
+import { defineScreen, useNavigate } from "@/lib/navigation";
 import { useQueryClient } from "@/lib/query";
 import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export const Route = createFileRoute("/_authenticated/onboarding")({
+export const Route = defineScreen("/_authenticated/onboarding")({
   head: () => ({ meta: [{ title: "Set up your business — Mr Trady" }] }),
   component: Onboarding,
 });

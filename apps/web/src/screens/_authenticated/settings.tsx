@@ -1,7 +1,7 @@
 import { SendButton } from "@/components/SendDocument";
 import { backOfficeRepo } from "@/lib/repos/backOffice";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQueryClient } from "@/lib/query";
 import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";
@@ -15,7 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { DocEditor } from "@/components/DocEditor";
 import type { DocBusiness } from "@/lib/docLayout";
 
-export const Route = createFileRoute("/_authenticated/settings")({
+export const Route = defineScreen("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Business details — Mr Trady" }] }),
   component: SettingsPage,
 });

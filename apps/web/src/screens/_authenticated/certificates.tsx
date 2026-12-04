@@ -4,7 +4,7 @@ import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
 import { readPage, searchTerm } from "@mrtrady/domain/paging";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
@@ -15,7 +15,7 @@ import { CertificateBody } from "@/components/Compliance";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/certificates")({
+export const Route = defineScreen("/_authenticated/certificates")({
   head: () => ({ meta: [{ title: "Compliance certificates — Mr Trady" }, { name: "description", content: "Manage certificates for your trade business in Mr Trady." }, { property: "og:title", content: "Compliance certificates — Mr Trady" }, { property: "og:description", content: "Manage certificates for your trade business." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Certs,
 });

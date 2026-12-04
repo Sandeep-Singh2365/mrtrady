@@ -3,7 +3,7 @@ import { businessRepo } from "@/lib/repos/business";
 import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
 import { useQueryClient } from "@/lib/query";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +17,7 @@ import { workflows } from "@/lib/repos/workflows";
 import { moveStatus } from "@/lib/repos/statusGuard";
 import { nextStatuses } from "@mrtrady/domain/stateMachines";
 
-export const Route = createFileRoute("/_authenticated/campaigns")({ head: () => ({ meta: [{ title: "Campaigns — Mr Trady" }] }), component: Campaigns });
+export const Route = defineScreen("/_authenticated/campaigns")({ head: () => ({ meta: [{ title: "Campaigns — Mr Trady" }] }), component: Campaigns });
 
 function Campaigns() {
   const qc = useQueryClient();

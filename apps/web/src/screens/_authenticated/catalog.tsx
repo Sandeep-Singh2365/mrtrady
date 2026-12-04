@@ -1,7 +1,7 @@
 import { rows } from "@/lib/repos/rows";
 import { businessRepo } from "@/lib/repos/business";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
@@ -12,7 +12,7 @@ import { useMe } from "@/lib/auth";
 import { money } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/_authenticated/catalog")({
+export const Route = defineScreen("/_authenticated/catalog")({
   head: () => ({ meta: [{ title: "Price book — Mr Trady" }] }),
   component: Catalog,
 });

@@ -1,6 +1,6 @@
 /**
  * Data access for job/client detail panels (materials, attachments, forms, safety,
- * sign-offs, memos, warranty, assets, contacts). Functions return Supabase query
+ * sign-offs, memos, warranty, assets, contacts). Functions return query
  * builders/promises unchanged so callers keep their existing error handling.
  */
 // Runs on the API as the signed-in user (row-level security applies). Browser stub: apps/web/src/lib/repos/fieldWork.ts

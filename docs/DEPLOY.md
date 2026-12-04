@@ -67,7 +67,7 @@ In a second PowerShell window: `npm run smoke` → should end with **All checks 
 - **Make yourself platform owner** (Platform admin screens):
   `docker compose exec db psql -U postgres -d mrtrady -c "insert into platform_admins(user_id) select id from auth.users where email='you@example.com';"`
 - Files you upload in dev are in `.storage-local\` (git-ignored).
-- After changing a server function in `apps/api/src/app/lib/*.functions.ts`: `npm run gen`.
+- After adding or changing a repository or procedure in `apps/api/src/modules/**`: `npm run gen` (registry, web contracts and stubs).
 - New migration: add `db/migrations/0053_<name>.sql`, run `npm run db:migrate`. Never edit an applied migration.
 
 ## 2. Neon (database for staging + live)

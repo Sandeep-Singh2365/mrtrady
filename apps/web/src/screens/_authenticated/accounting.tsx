@@ -1,6 +1,6 @@
 import { financeRepo } from "@/lib/repos/finance";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { endOfMonth, format, startOfMonth, startOfQuarter, endOfQuarter, startOfYear } from "date-fns";
@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Card, KV, Del, Table, QuickAdd } from "@/components/Kit";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export const Route = createFileRoute("/_authenticated/accounting")({
+export const Route = defineScreen("/_authenticated/accounting")({
   head: () => ({ meta: [{ title: "Accounting — Mr Trady" }] }),
   component: Accounting,
 });

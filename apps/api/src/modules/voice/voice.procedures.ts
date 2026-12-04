@@ -7,7 +7,7 @@ export const transcribeMemo = procedure({ access: "user", input: (i: { memoId: s
     if (error || !memo) throw new Error("Memo not found");
     const { data: file } = await db.storage.from("job-files").download(memo.path);
     if (!file) throw new Error("Audio not found");
-    // Ported: any OpenAI-compatible speech-to-text endpoint (was Lovable's AI gateway). Works with
+    // Ported: any OpenAI-compatible speech-to-text endpoint . Works with
     //   - a self-hosted open-source Whisper server (e.g. faster-whisper / speaches): AI_BASE_URL=http://whisper:8000/v1, no key
     //   - Groq, OpenAI, etc.: AI_BASE_URL + AI_API_KEY
     const base = process.env["AI_BASE_URL"];

@@ -1,4 +1,4 @@
-// In-house query cache. Replaces @tanstack/react-query with the same behaviour this app relies on:
+// The app's query cache. Behaviour:
 //  - one cache entry per key, shared by every component that asks for it; in-flight requests are deduplicated
 //  - data is fresh for `staleTime` (default 0): mounting, window focus and reconnect refetch stale data in the
 //    background while the cached data keeps showing

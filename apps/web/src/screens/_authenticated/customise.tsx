@@ -1,6 +1,6 @@
 import { keys } from "@/lib/queryKeys";
 import { fieldPlusRepo } from "@/lib/repos/fieldPlus";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
@@ -22,7 +22,7 @@ import { useFeatures } from "@/lib/features";
 import { NAV_ITEMS } from "@/lib/nav";
 import type { TablesUpdate } from "@mrtrady/domain/database.types";
 
-export const Route = createFileRoute("/_authenticated/customise")({
+export const Route = defineScreen("/_authenticated/customise")({
   head: () => ({ meta: [{ title: "Customise — Mr Trady" }, { name: "description", content: "Tailor lists, fields, permissions, templates and menus for your business." }] }),
   component: Customise,
 });

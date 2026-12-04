@@ -1,4 +1,4 @@
-import { Link } from "@/compat/router";
+import { Link } from "@/lib/navigation";
 import { addDays, format, isSameDay } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";

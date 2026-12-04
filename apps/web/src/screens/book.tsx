@@ -1,5 +1,5 @@
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery } from "@/lib/query";
 import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
@@ -12,7 +12,7 @@ import { bookableSlots, type Window } from "@/lib/booking";
 import { depositAmount, money } from "@mrtrady/domain/money";
 import { Check } from "lucide-react";
 
-export const Route = createFileRoute("/book")({
+export const Route = defineScreen("/book")({
   validateSearch: (s: Record<string, unknown>): { b?: string } => (typeof s["b"] === "string" ? { b: s["b"] } : {}),
   head: () => ({
     meta: [

@@ -1,6 +1,6 @@
 import { scheduleRepo } from "@/lib/repos/schedule";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute, Link } from "@/compat/router";
+import { defineScreen, Link } from "@/lib/navigation";
 import { useQuery } from "@/lib/query";
 import { addDays, format, isSameDay } from "date-fns";
 import { useState } from "react";
@@ -16,7 +16,7 @@ import { ClockCard } from "@/components/ClockCard";
 import { GeofenceWatcher } from "@/components/GeofenceWatcher";
 import { directionsUrl } from "@/components/FieldBar";
 
-export const Route = createFileRoute("/_authenticated/my-day")({
+export const Route = defineScreen("/_authenticated/my-day")({
   head: () => ({ meta: [{ title: "My Day — Mr Trady" }] }),
   component: MyDay,
 });

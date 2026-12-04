@@ -1,5 +1,5 @@
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery } from "@/lib/query";
 import { useState } from "react";
 import { Star } from "lucide-react";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/feedback/$token")({
+export const Route = defineScreen("/feedback/$token")({
   head: () => ({
     meta: [
       { title: "How did we do? — Mr Trady" },

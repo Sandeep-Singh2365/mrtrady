@@ -1,13 +1,13 @@
 import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery } from "@/lib/query";
 import { format } from "date-fns";
 import { Printer } from "lucide-react";
 import { JOB_SELECT, signedUrl, unwrap, useSettings } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/_authenticated/jobs_/$id/report")({
+export const Route = defineScreen("/_authenticated/jobs_/$id/report")({
   head: () => ({ meta: [{ title: "Job report — Mr Trady" }] }),
   component: Report,
 });

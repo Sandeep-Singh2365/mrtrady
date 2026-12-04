@@ -1,5 +1,5 @@
 import { scheduleRepo } from "@/lib/repos/schedule";
-import { createFileRoute, Link } from "@/compat/router";
+import { defineScreen, Link } from "@/lib/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
 import { PageHeader } from "@/components/AppShell";
@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { OcrPanel } from "@/components/OcrPanel";
 
-export const Route = createFileRoute("/_authenticated/scan")({
+export const Route = defineScreen("/_authenticated/scan")({
   head: () => ({ meta: [{ title: "Scan asset — Mr Trady" }] }),
   component: Scan,
 });

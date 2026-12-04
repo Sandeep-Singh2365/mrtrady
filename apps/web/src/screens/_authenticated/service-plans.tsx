@@ -1,6 +1,6 @@
 import { keys } from "@/lib/queryKeys";
 import { moveStatus } from "@/lib/repos/statusGuard";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
@@ -13,7 +13,7 @@ import { money } from "@mrtrady/domain/money";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 
-export const Route = createFileRoute("/_authenticated/service-plans")({
+export const Route = defineScreen("/_authenticated/service-plans")({
   head: () => ({ meta: [{ title: "Service plans — Mr Trady" }] }),
   component: Plans,
 });

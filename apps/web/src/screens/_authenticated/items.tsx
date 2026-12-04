@@ -5,7 +5,7 @@ import { Pager } from "@/components/Pager";
 import { ListState } from "@/components/ListState";
 import { usePagedQuery } from "@/lib/use-paged-query";
 import { readPage, searchTerm } from "@mrtrady/domain/paging";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Star } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/items")({
+export const Route = defineScreen("/_authenticated/items")({
   head: () => ({ meta: [{ title: "Price list — Mr Trady" }, { name: "description", content: "Manage items for your trade business in Mr Trady." }, { property: "og:title", content: "Price list — Mr Trady" }, { property: "og:description", content: "Manage items for your trade business." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Items,
 });

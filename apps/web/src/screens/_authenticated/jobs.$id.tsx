@@ -3,7 +3,7 @@ import { CustomFields } from "@/components/CustomFields";
 import { DivisionPicker } from "@/components/DivisionPicker";
 import { PdfForms } from "@/components/PdfForms";
 import { orgPath } from "@/lib/data";
-import { createFileRoute, Link, useNavigate } from "@/compat/router";
+import { defineScreen, Link, useNavigate } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format, formatDistanceStrict } from "date-fns";
@@ -44,7 +44,7 @@ import { materialsRepo } from "@/lib/repos/fieldWork";
 import { ServicesPricingCard } from "@/components/ServicesPricing";
 import { NoteBadge, QuickNote } from "@/components/QuickNote";
 
-export const Route = createFileRoute("/_authenticated/jobs/$id")({
+export const Route = defineScreen("/_authenticated/jobs/$id")({
   head: () => ({ meta: [{ title: "Job — Mr Trady" }] }),
   component: JobPage,
 });

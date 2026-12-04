@@ -2,7 +2,7 @@ import { NewDocDialog } from "@/components/NewDocDialog";
 import { coreRepo } from "@/lib/repos/core";
 import { SavedFilters } from "@/components/SavedFilters";
 import { Pager } from "@/components/Pager";
-import { createFileRoute, Link, useNavigate } from "@/compat/router";
+import { defineScreen, Link, useNavigate } from "@/lib/navigation";
 import { useState, useEffect } from "react";
 import { format, isPast } from "date-fns";
 import { toast } from "@/lib/toast";
@@ -24,7 +24,7 @@ import { SortHeader, WhenChips } from "@/components/SortHeader";
 import { FirstRecord, ListState } from "@/components/ListState";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/invoices/")({
+export const Route = defineScreen("/_authenticated/invoices/")({
   validateSearch: (s: Record<string, unknown>): { new?: boolean | undefined } => ({ new: s["new"] === true || s["new"] === "true" ? true : undefined }),
   head: () => ({ meta: [{ title: "Invoices — Mr Trady" }, { name: "description", content: "Manage your trade business invoices in Mr Trady." }, { property: "og:title", content: "Invoices — Mr Trady" }, { property: "og:description", content: "Manage your trade business invoices." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Invoices,

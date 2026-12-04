@@ -1,5 +1,5 @@
 import { accountRepo } from "@/lib/repos/account";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
@@ -12,7 +12,7 @@ import { qk } from "@/lib/queryKeys";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/inbox")({
+export const Route = defineScreen("/_authenticated/inbox")({
   head: () => ({ meta: [{ title: "Text inbox — Mr Trady" }] }),
   component: Inbox,
 });

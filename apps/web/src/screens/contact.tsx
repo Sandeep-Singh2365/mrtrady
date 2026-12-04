@@ -1,7 +1,7 @@
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { Hero, MarketingLayout, meta } from "@/components/Marketing";
 
-export const Route = createFileRoute("/contact")({
+export const Route = defineScreen("/contact")({
   head: () => meta("Contact Mr Trady", "Questions about Mr Trady, demos or switching from another app? Get in touch with our team."),
   component: Contact,
 });

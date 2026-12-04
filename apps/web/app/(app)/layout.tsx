@@ -4,7 +4,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
-import { OutletProvider } from "@/compat/router";
+import { OutletProvider } from "@/lib/navigation";
 import { auth } from "@/lib/api/auth";
 
 export default function AuthenticatedLayout({ children }: { children: ReactNode }) {

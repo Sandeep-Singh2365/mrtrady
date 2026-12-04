@@ -23,7 +23,7 @@ describe("architecture: the browser reaches data only through the API's operatio
   it("repositories in the browser are typed stubs over the API (remote/withLocal), not query code", () => {
     const bad = files("src/lib/repos").filter((f) => !/\.test\./.test(f)).filter((f) => {
       const s = readFileSync(f, "utf8");
-      return /\bdb\.|supabase/.test(s);
+      return /\bdb\.|from\(\s*["'][a-z_]+["']\s*\)/.test(s);
     });
     expect(bad).toEqual([]);
   });

@@ -1,5 +1,5 @@
 import { keys } from "@/lib/queryKeys";
-import { Link, useNavigate } from "@/compat/router";
+import { Link, useNavigate } from "@/lib/navigation";
 import { useQuery } from "@/lib/query";
 import { addMonths, format } from "date-fns";
 import { toast } from "@/lib/toast";

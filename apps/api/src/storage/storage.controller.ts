@@ -18,7 +18,7 @@ function fail(res: Response, e: unknown) {
   return res.status(500).json({ error: "Storage error" });
 }
 
-/** Same surface as supabase.storage (upload / download / signed URL / remove / public URL). */
+/** Files: upload / download / signed URL / remove / public URL, with the same access rules as their records. */
 @Controller("api/storage")
 export class StorageController {
   // Declared before the generic upload route so /object/sign/... is not treated as an upload.

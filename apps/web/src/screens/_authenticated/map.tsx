@@ -1,11 +1,11 @@
-import { createFileRoute } from "@/compat/router";
-import { ClientOnly } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
+import { ClientOnly } from "@/lib/navigation";
 import { lazy, Suspense } from "react";
 import { PageHeader } from "@/components/AppShell";
 
 const StaffMap = lazy(() => import("@/components/StaffMap"));
 
-export const Route = createFileRoute("/_authenticated/map")({
+export const Route = defineScreen("/_authenticated/map")({
   head: () => ({ meta: [{ title: "Staff map — Mr Trady" }] }),
   component: () => (
     <>

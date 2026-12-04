@@ -1,7 +1,7 @@
 "use client";
 // Root UI pieces from the original __root.tsx. The document shell is app/layout.tsx, providers are app/providers.tsx.
 import { useEffect } from "react";
-import { Link, useRouter, type ErrorComponentProps } from "@/compat/router";
+import { Link, useRouter, type ErrorComponentProps } from "@/lib/navigation";
 
 export function NotFoundComponent() {
   return (

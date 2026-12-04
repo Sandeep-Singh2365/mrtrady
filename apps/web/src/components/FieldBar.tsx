@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@/lib/query";
-import { useNavigate } from "@/compat/router";
+import { useNavigate } from "@/lib/navigation";
 import { CheckCircle2, Copy, MessageSquare, Navigation, Phone, Route as RouteIcon } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { sendOnMyWay } from "@/lib/procedures/messaging";

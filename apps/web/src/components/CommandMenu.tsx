@@ -1,4 +1,4 @@
-import { useNavigate } from "@/compat/router";
+import { useNavigate } from "@/lib/navigation";
 import { useEffect, useState } from "react";
 import { Moon, Sun, Command as CmdIcon } from "lucide-react";
 import { useQuery } from "@/lib/query";

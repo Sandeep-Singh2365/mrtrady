@@ -1,5 +1,5 @@
 import { CustomFields, CustomFieldsPrint } from "@/components/CustomFields";
-import { createFileRoute, Link, useNavigate } from "@/compat/router";
+import { defineScreen, Link, useNavigate } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
@@ -20,7 +20,7 @@ import { QuoteThread } from "@/components/QuoteThread";
 import { quoteThreadRepo } from "@/lib/repos/quoteThread";
 import { calcTotals, depositAmount, money, quoteActiveLines, quoteOptions } from "@mrtrady/domain/money";
 
-export const Route = createFileRoute("/_authenticated/quotes/$id")({
+export const Route = defineScreen("/_authenticated/quotes/$id")({
   head: () => ({ meta: [{ title: "Quote — Mr Trady" }] }),
   component: QuotePage,
 });

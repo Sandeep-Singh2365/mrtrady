@@ -5,7 +5,7 @@ const env = z.enum(["sandbox", "live"]);
 
 export const resolvePaddlePrice = procedure({ access: "public", input: (d: { priceId: string; environment: "sandbox" | "live" }) =>
     z.object({ priceId: z.string().regex(/^[a-z_]{3,40}$/), environment: env }).parse(d) }, async ({ data }) => {
-    // Ported: Lovable's gateway filtered by external_id; Paddle's API doesn't, so resolvePriceId maps it.
+    // Paddle's API can't filter prices by external_id, so resolvePriceId maps it.
     const { resolvePriceId } = await import("../../integrations/paddle");
     const id = await resolvePriceId(data.environment, data.priceId);
     if (!id) throw new Error("Price not found");

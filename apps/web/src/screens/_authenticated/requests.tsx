@@ -1,5 +1,5 @@
 import { listsRepo } from "@/lib/repos/lists";
-import { createFileRoute, useNavigate } from "@/compat/router";
+import { defineScreen, useNavigate } from "@/lib/navigation";
 import { useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
@@ -17,7 +17,7 @@ import { workflows } from "@/lib/repos/workflows";
 import { invalidateFor } from "@/lib/queryKeys";
 import { save } from "@/lib/save";
 
-export const Route = createFileRoute("/_authenticated/requests")({
+export const Route = defineScreen("/_authenticated/requests")({
   head: () => ({ meta: [{ title: "Requests — Mr Trady" }] }),
   component: Requests,
 });

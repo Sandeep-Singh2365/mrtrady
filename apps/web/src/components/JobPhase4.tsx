@@ -2,7 +2,7 @@ import { keys } from "@/lib/queryKeys";
 import { orgPath } from "@/lib/data";
 import { TagPicker } from "@/components/Tags";
 import { useQuery, useQueryClient } from "@/lib/query";
-import { useNavigate } from "@/compat/router";
+import { useNavigate } from "@/lib/navigation";
 import { useRef, useState } from "react";
 import { toast } from "@/lib/toast";
 import { Navigation, Paperclip, Copy, Pencil } from "lucide-react";

@@ -1,7 +1,7 @@
 import { accountRepo } from "@/lib/repos/account";
 import { keys } from "@/lib/queryKeys";
 import { useOrg } from "@/lib/data";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { useMe } from "@/lib/auth";
 import { connectionsReady, disconnect, startConnect, syncNow } from "@/lib/procedures/connections";
 
-export const Route = createFileRoute("/_authenticated/integrations")({
+export const Route = defineScreen("/_authenticated/integrations")({
   head: () => ({ meta: [{ title: "Integrations — Mr Trady" }, { name: "description", content: "Connect accounting and card payment accounts." }] }),
   validateSearch: (s: Record<string, unknown>) => ({ result: typeof s["result"] === "string" ? (s["result"] as string) : undefined }),
   component: Integrations,

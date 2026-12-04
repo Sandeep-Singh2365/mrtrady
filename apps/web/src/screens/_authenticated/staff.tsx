@@ -1,6 +1,6 @@
 import { SendButton } from "@/components/SendDocument";
 import { keys } from "@/lib/queryKeys";
-import { createFileRoute } from "@/compat/router";
+import { defineScreen } from "@/lib/navigation";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
@@ -18,7 +18,7 @@ import { useCustomRoles } from "@/components/CustomRoles";
 import { StaffCompliance } from "@/components/StaffCompliance";
 import { Modal } from "@/components/Modal";
 
-export const Route = createFileRoute("/_authenticated/staff")({
+export const Route = defineScreen("/_authenticated/staff")({
   head: () => ({ meta: [{ title: "Staff — Mr Trady" }] }),
   component: Staff,
 });
