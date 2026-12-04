@@ -26,7 +26,7 @@ export type AuthUser = {
     role: "authenticated";
     aud: "authenticated";
 };
-/** Password auth compatible with the Supabase users exported from Lovable (bcrypt $2a$ hashes keep working). */
+/** Password auth with bcrypt hashes (imported $2a$ hashes keep working). */
 export declare const authService: {
     getUser(id: string): Promise<AuthUser | null>;
     createUser(input: {

@@ -12,7 +12,7 @@ export declare function signAccessToken(user: {
     aal?: "aal1" | "aal2";
     mfa?: boolean;
 }): Promise<string>;
-/** Short-lived service_role token for server-side work through PostgREST (bypasses RLS like Supabase's service key). */
+/** Short-lived service_role token for server-side work through PostgREST (bypasses row-level security). */
 export declare function getServiceToken(): Promise<string>;
 export declare function verifyToken(token: string): Promise<Claims | null>;
 export declare function signPayload(payload: Record<string, unknown>, ttlSec: number): Promise<string>;

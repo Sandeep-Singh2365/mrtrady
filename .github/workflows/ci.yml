@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci --no-audit --no-fund
+      - name: Generated contracts and stubs are up to date
+        run: npm run check:contracts
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
@@ -36,7 +38,7 @@ jobs:
           POSTGREST_EMBEDDED=true PORT=4000 node apps/api/dist/main.js > api.log 2>&1 &
           API_ORIGIN=http://127.0.0.1:4000 npm run start -w apps/web > web.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:3000/api/health && break; sleep 2; done
-      - name: End-to-end smoke test (auth, RLS, RPCs, storage, server functions)
+      - name: End-to-end smoke test (auth, row-level security, operations, storage)
         run: npm run smoke -- http://localhost:3000
       - name: Two-step sign-in, password change and rate limits
         run: node scripts/auth-e2e.mjs http://localhost:4000
