@@ -23,6 +23,11 @@
 - Files: NestJS `/api/storage/*` (browser: `files` from `@/lib/api/files`); access decided by `storage.objects` policies; bytes on
   local disk (dev), Vercel Blob or S3/R2.
 - Webhooks (Stripe, Paddle, Twilio, OAuth, scheduler): `apps/api/src/webhooks/<name>.ts` with `defineWebhook(path, handlers)`.
+- AI: server code calls `ai.transcribe()` / `ai.extract()` from `apps/api/src/ai/ai.service.ts`, never a vendor SDK. Each
+  capability picks its provider from `AI_<CAP>_*` env vars (OpenAI-compatible: pay-per-use or self-hosted); every call
+  is rate-limited per user and logged to `ai_usage`. Model answers are checked against zod schemas
+  (`packages/domain/src/aiDrafts.ts`) and only ever become drafts a person reviews. Work that runs well on the phone
+  (dictation, OCR, summaries) stays on the device (`apps/web/src/lib/ai.ts`). Check with `node scripts/ai-e2e.mjs`.
 - Scheduler: `apps/api/src/scheduler/scheduler.ts` runs `cron.job` SQL + the dispatcher; on Vercel via the daily cron and tick-on-request.
 - Browser data cache: `@/lib/query` (`useQuery`, `useQueryClient`, `invalidateQueries`) — the app's own, see `lib/query/client.ts`.
 - Screens: `apps/web/src/screens/**` export `Route = defineScreen(path)({ component, head })`, navigation via `@/lib/navigation`

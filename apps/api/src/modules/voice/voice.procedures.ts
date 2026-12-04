@@ -1,35 +1,25 @@
+import { ai } from "../../ai/ai.service";
+import { AI_ERROR_TEXT, AiError } from "../../ai/types";
 import { procedure } from "../../rpc/procedure";
 
-/** Transcribe a job voice memo (stored in job-files) with the configured speech-to-text model and save the text. */
+/** Transcribe a job voice memo (stored in job-files) with the configured speech-to-text provider and save the text. */
 export const transcribeMemo = procedure({ access: "user", input: (i: { memoId: string }) => i }, async ({ data, context }) => {
     const { db } = context;
     const { data: memo, error } = await db.from("voice_memos").select("id, path, job_id").eq("id", data.memoId).single();
     if (error || !memo) throw new Error("Memo not found");
     const { data: file } = await db.storage.from("job-files").download(memo.path);
     if (!file) throw new Error("Audio not found");
-    // Ported: any OpenAI-compatible speech-to-text endpoint . Works with
-    //   - a self-hosted open-source Whisper server (e.g. faster-whisper / speaches): AI_BASE_URL=http://whisper:8000/v1, no key
-    //   - Groq, OpenAI, etc.: AI_BASE_URL + AI_API_KEY
-    const base = process.env["AI_BASE_URL"];
-    if (!base) return { ok: false as const, reason: "AI not available" };
+    // Provider, model and key come from AI_TRANSCRIBE_* (or AI_BASE_URL / AI_API_KEY): see src/ai/config.ts.
+    if (!ai.enabled("transcribe")) return { ok: false as const, reason: "AI not available" };
     const fmt = memo.path.endsWith(".mp4") ? "mp4" : memo.path.endsWith(".ogg") ? "ogg" : "webm";
-    const form = new FormData();
-    form.append("file", new Blob([await file.arrayBuffer()], { type: `audio/${fmt}` }), `memo.${fmt}`);
-    form.append("model", process.env["AI_TRANSCRIBE_MODEL"] ?? "whisper-1");
-    form.append("language", "en");
-    form.append("prompt", "A tradesperson's job voice note (Australian English).");
-    const r = await fetch(`${base.replace(/\/$/, "")}/audio/transcriptions`, {
-      method: "POST",
-      headers: process.env["AI_API_KEY"] ? { Authorization: `Bearer ${process.env["AI_API_KEY"]}` } : {},
-      body: form,
-    });
-    if (!r.ok) {
-      const t = await r.text();
-      console.error(`Transcription failed [${r.status}]: ${t}`);
-      return { ok: false as const, reason: r.status === 429 ? "Too many requests, try again shortly" : r.status === 402 ? "AI credits used up" : "Transcription failed" };
+    let text: string;
+    try {
+      const audio = new Blob([await file.arrayBuffer()], { type: `audio/${fmt}` });
+      ({ text } = await ai.transcribe(audio, { fileName: `memo.${fmt}`, language: "en", prompt: "A tradesperson's job voice note (Australian English)." }));
+    } catch (e) {
+      const code = e instanceof AiError ? e.code : "provider_error";
+      return { ok: false as const, reason: code === "provider_error" || code === "bad_output" ? "Transcription failed" : AI_ERROR_TEXT[code] };
     }
-    const j = (await r.json()) as { text?: string };
-    const text: string = j.text?.trim() ?? "";
     await db.from("voice_memos").update({ transcript: text }).eq("id", memo.id);
     return { ok: true as const, text };
   });

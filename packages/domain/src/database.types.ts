@@ -63,6 +63,59 @@ export type Database = {
           },
         ]
       }
+      ai_usage: {
+        Row: {
+          capability: string
+          created_at: string
+          duration_ms: number
+          error_code: string | null
+          id: string
+          input_tokens: number | null
+          model: string | null
+          ok: boolean
+          org_id: string
+          output_tokens: number | null
+          provider: string
+          user_id: string
+        }
+        Insert: {
+          capability: string
+          created_at?: string
+          duration_ms: number
+          error_code?: string | null
+          id?: string
+          input_tokens?: number | null
+          model?: string | null
+          ok: boolean
+          org_id?: string
+          output_tokens?: number | null
+          provider: string
+          user_id?: string
+        }
+        Update: {
+          capability?: string
+          created_at?: string
+          duration_ms?: number
+          error_code?: string | null
+          id?: string
+          input_tokens?: number | null
+          model?: string | null
+          ok?: boolean
+          org_id?: string
+          output_tokens?: number | null
+          provider?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_usage_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcements: {
         Row: {
           active: boolean
