@@ -44,7 +44,8 @@ describe("generated contracts only need packages the web app declares", () => {
     const used = new Set<string>();
     for (const f of files("src/lib/api/contracts")) {
       for (const m of readFileSync(f, "utf8").matchAll(/(?:from |import\()"([^".][^"]*)"/g)) {
-        const name = m[1].startsWith("@") ? m[1].split("/").slice(0, 2).join("/") : m[1].split("/")[0];
+        const spec = m[1] ?? "";
+        const name = spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : (spec.split("/")[0] ?? "");
         if (/^(@[a-z0-9-]+\/)?[a-z0-9][a-z0-9._-]*$/.test(name)) used.add(name); // package names only (skips node: and prose in comments)
       }
     }
