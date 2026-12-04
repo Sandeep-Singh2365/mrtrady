@@ -32,3 +32,22 @@ describe("architecture: the browser reaches data only through the API's operatio
     expect(bad).toEqual([]);
   });
 });
+
+describe("generated contracts only need packages the web app declares", () => {
+  // Vercel installs apps/web on its own, so a type the contracts take from an API-only package silently becomes `any`
+  // there (and the build fails on implicit-any). These three appear only in server-internal declarations that no
+  // operation signature uses; removing them from node_modules leaves the web typecheck clean.
+  const SERVER_ONLY = new Set(["pg", "express", "@paddle/paddle-node-sdk"]);
+  it("every package imported by src/lib/api/contracts is in apps/web/package.json", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+    const declared = new Set(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }));
+    const used = new Set<string>();
+    for (const f of files("src/lib/api/contracts")) {
+      for (const m of readFileSync(f, "utf8").matchAll(/(?:from |import\()"([^".][^"]*)"/g)) {
+        const name = m[1].startsWith("@") ? m[1].split("/").slice(0, 2).join("/") : m[1].split("/")[0];
+        if (/^(@[a-z0-9-]+\/)?[a-z0-9][a-z0-9._-]*$/.test(name)) used.add(name); // package names only (skips node: and prose in comments)
+      }
+    }
+    expect([...used].filter((n) => !declared.has(n) && !SERVER_ONLY.has(n))).toEqual([]);
+  });
+});
