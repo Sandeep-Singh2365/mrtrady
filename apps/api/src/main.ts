@@ -8,7 +8,6 @@ import { config } from "./config";
 import { pool } from "./common/db";
 import { postgrestFetch } from "./common/postgrest-fetch";
 import { AuthController } from "./auth/auth.controller";
-import { DataController } from "./data/data.controller";
 import { StorageController } from "./storage/storage.controller";
 import { WebhooksController } from "./webhooks/webhooks.controller";
 import { RpcController, rpcIds } from "./rpc/rpc.controller";
@@ -26,7 +25,7 @@ class HealthController {
   }
 }
 
-@Module({ controllers: [HealthController, CronController, AuthController, RpcController, DataController, StorageController, WebhooksController] })
+@Module({ controllers: [HealthController, CronController, AuthController, RpcController, StorageController, WebhooksController] })
 class AppModule {}
 
 async function bootstrap() {
@@ -35,7 +34,7 @@ async function bootstrap() {
   app.set("trust proxy", true);
   app.use(cookieParser());
   // Raw bodies where the original code needs exact bytes (webhook signatures, file uploads, proxied queries).
-  app.use(["/api/rpc", "/api/data", "/api/public", "/api/storage"], express.raw({ type: () => true, limit: "30mb" }));
+  app.use(["/api/rpc", "/api/public", "/api/storage"], express.raw({ type: () => true, limit: "30mb" }));
   app.use(express.json({ limit: "2mb" }));
   // CSRF: state-changing calls must carry a custom header (browsers can't add it cross-site without CORS approval)
   // or a Bearer token (mobile app). Public webhooks are exempt.

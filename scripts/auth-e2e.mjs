@@ -22,7 +22,8 @@ ok((await call(jar, "POST", "/api/auth/signup", { email, password: "short" })).s
 ok((await call(jar, "POST", "/api/auth/signup", { email, password: "correct-horse-1", data: { full_name: "E2E" } })).s === 200, "signup");
 let r = await call(jar, "GET", "/api/auth/aal");
 ok(r.j.currentLevel === "aal1" && r.j.nextLevel === "aal1", "aal1/aal1 without factor");
-ok((await call(jar, "GET", "/api/data/profiles?select=id")).s === 200, "data works at aal1 without factor");
+const meCall = (j) => call(j, "POST", "/api/rpc/workspace.me", { args: [] });
+ok((await meCall(jar)).s === 200, "data works at aal1 without factor");
 
 console.log("two-step: enroll");
 r = await call(jar, "POST", "/api/auth/factors", { friendly_name: "Phone" });
@@ -41,8 +42,8 @@ r = await call(jar2, "POST", "/api/auth/token", { email, password: "correct-hors
 ok(r.s === 200, "password ok");
 r = await call(jar2, "GET", "/api/auth/aal");
 ok(r.j.currentLevel === "aal1" && r.j.nextLevel === "aal2", "needs code (aal1 -> aal2)");
-ok((await call(jar2, "GET", "/api/data/profiles?select=id")).s === 403, "data blocked until code");
-ok((await call(jar2, "POST", "/api/fn/demo.startDemoSession", { data: null })).s === 403, "server functions blocked until code");
+ok((await meCall(jar2)).s === 403, "data blocked until code");
+ok((await call(jar2, "POST", "/api/rpc/account.deleteMyAccount", { args: [{ confirm: "" }] })).s === 403, "procedures blocked until code");
 ok((await call(jar2, "PUT", "/api/auth/user", { password: "hijack-attempt-1" })).s === 403, "password change blocked until code");
 ok((await call(jar2, "DELETE", `/api/auth/factors/${fid}`)).s === 403, "cannot remove factor at aal1");
 ok((await call(jar2, "POST", `/api/auth/factors/${fid}/verify`, { code: c1 })).s === 422, "replayed code refused");
@@ -52,7 +53,7 @@ ok((await call(jar2, "GET", "/api/auth/aal")).j.currentLevel === "aal1", "refres
 await new Promise((res) => setTimeout(res, 30000 - (Date.now() % 30000) + 200));   // next 30 s step
 r = await call(jar2, "POST", `/api/auth/factors/${fid}/verify`, { code: totp(secret) });
 ok(r.s === 200, "new code accepted");
-ok((await call(jar2, "GET", "/api/data/profiles?select=id")).s === 200, "data open at aal2");
+ok((await meCall(jar2)).s === 200, "data open at aal2");
 r = await call(jar2, "POST", "/api/auth/refresh", {});
 ok(r.s === 200 && (await call(jar2, "GET", "/api/auth/aal")).j.currentLevel === "aal2", "refresh keeps aal2");
 
@@ -69,7 +70,7 @@ ok((await call(jar2, "DELETE", `/api/auth/factors/${fid}`)).s === 200, "removed 
 const jar3 = new Jar();
 await call(jar3, "POST", "/api/auth/token", { email, password: "new-horse-battery-2" });
 r = await call(jar3, "GET", "/api/auth/aal");
-ok(r.j.nextLevel === "aal1" && (await call(jar3, "GET", "/api/data/profiles?select=id")).s === 200, "no code needed after removal");
+ok(r.j.nextLevel === "aal1" && (await meCall(jar3)).s === 200, "no code needed after removal");
 
 console.log("recovery");
 ok((await call(null, "POST", "/api/auth/recover", { email })).s === 200, "recover known email");
