@@ -1,7 +1,7 @@
 import { CronExpressionParser } from "cron-parser";
 import { pool, sql } from "../common/db";
 import { config } from "../config";
-import { matchRoute } from "../routes/routes.controller";
+import { matchRoute } from "../webhooks/webhooks.controller";
 import { als } from "../common/request-context";
 
 /**

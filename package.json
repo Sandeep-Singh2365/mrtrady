@@ -17,7 +17,8 @@
     "db:up": "docker compose up -d db postgrest",
     "db:down": "docker compose down",
     "smoke": "node scripts/smoke.mjs",
-    "gen": "npm run gen -w apps/api && node scripts/gen-fn-types.mjs && node scripts/port-web.mjs"
+    "gen": "npm run gen -w apps/api && node scripts/gen-contracts.mjs && node scripts/gen-procedure-stubs.mjs",
+    "check:contracts": "npm run gen && git diff --exit-code -- apps/web/src/lib/api/contracts apps/web/src/lib/procedures apps/api/src/rpc/registry.generated.ts apps/api/src/webhooks/registry.generated.ts"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

@@ -41,6 +41,15 @@ export function remote<T extends object>(namespace: string): Remote<T> {
   }) as Remote<T>;
 }
 
+type ProcedureLike = (...a: any[]) => any;
+/** The browser view of a server procedure: call it with its input, get its result. */
+export type RemoteProcedure<P extends ProcedureLike> = (...input: Parameters<P>) => Promise<Awaited<ReturnType<P>>>;
+
+/** A server procedure as a local function: procedure<typeof Server.sendInvoice>("send.sendInvoice")({ invoiceId }). */
+export function procedure<P extends ProcedureLike>(id: string): RemoteProcedure<P> {
+  return ((...input: unknown[]) => callApi(id, input.length && input[0] !== undefined ? [input[0]] : [])) as RemoteProcedure<P>;
+}
+
 /** Adds methods that run in the browser (uploads, the session) to a remote repository, under the same names. */
 export function withLocal<R extends object, L extends object>(server: R, local: L): Omit<R, keyof L> & L {
   return new Proxy(local, {

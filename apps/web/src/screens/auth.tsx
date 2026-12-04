@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
 import { auth } from "@/lib/api/auth";
 import { workspaceRepo } from "@/lib/repos/workspace";
-import { startDemoSession } from "@/lib/demo.functions";
+import { startDemoSession } from "@/lib/procedures/demo";
 import { useQueryClient } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

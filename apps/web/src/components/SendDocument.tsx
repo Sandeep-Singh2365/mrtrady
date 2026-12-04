@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/toast";
-import { sendDocument } from "@/lib/send.functions";
+import { sendDocument } from "@/lib/procedures/send";
 import { deviceLink, sendBody, sendSubject, type SendKind } from "@mrtrady/domain/sendTemplates";
 
 export type SendTarget = {
@@ -45,7 +45,7 @@ export function SendDialog({ target, onClose, onSent }: { target: SendTarget; on
     if (!to.trim()) { toast.error(channel === "email" ? "Add an email address" : "Add a mobile number"); return; }
     setBusy(true);
     try {
-      const r = await sendDocument({ data: { kind: target.kind, ...(target.id ? { id: target.id } : {}), channel, to: to.trim(), subject, body } });
+      const r = await sendDocument({ kind: target.kind, ...(target.id ? { id: target.id } : {}), channel, to: to.trim(), subject, body });
       if (r.delivered) toast.success(channel === "email" ? "Email sent" : "Text sent");
       else if (r.reason === "not_configured") { window.location.href = deviceLink(channel, to.trim(), subject, body); toast.success("Opened on your device — press send there"); }
       else toast.error(r.reason ?? "Could not send");

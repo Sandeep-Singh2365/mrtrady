@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
-import { placeDetails, placeSuggest } from "@/lib/places.functions";
+import { placeDetails, placeSuggest } from "@/lib/procedures/places";
 import { useInDialog } from "@/lib/inDialog";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +24,7 @@ export function AddressInput({ value, onChange, onPick, placeholder = "Start typ
     const n = ++seq.current;
     const t = setTimeout(async () => {
       try {
-        const r = await placeSuggest({ data: { input: value, session: session.current } });
+        const r = await placeSuggest({ input: value, session: session.current });
         if (n !== seq.current) return;
         if (!r.configured) { setOff(true); return; }
         setItems(r.items); setOpen(true);
@@ -35,7 +35,7 @@ export function AddressInput({ value, onChange, onPick, placeholder = "Start typ
   async function pick(it: { id: string; text: string }) {
     setOpen(false); typed.current = false; onChange(it.text);
     try {
-      const d = await placeDetails({ data: { id: it.id, session: session.current } });
+      const d = await placeDetails({ id: it.id, session: session.current });
       if (d) { onChange(d.address || it.text); onPick?.(d); }
     } catch { /* keep typed text */ }
     session.current = crypto.randomUUID();

@@ -1,7 +1,7 @@
 import { All, Controller, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { toWebRequest } from "../common/request-context";
-import { authenticateCronRequest } from "../compat/supabase/cron-auth";
+import { authenticateCronRequest } from "./cron-auth";
 import { runTick } from "./scheduler";
 
 /**

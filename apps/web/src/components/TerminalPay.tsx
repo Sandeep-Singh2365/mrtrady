@@ -1,17 +1,16 @@
 import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
 import { useQuery } from "@/lib/query";
-import { useServerFn } from "@/compat/server-fn";
 import { toast } from "@/lib/toast";
 import { CreditCard } from "lucide-react";
 import { terminalRepo } from "@/lib/repos/fieldWork";
 import { Button } from "@/components/ui/button";
-import { checkTerminal, sendToTerminal } from "@/lib/connections.functions";
+import { checkTerminal, sendToTerminal } from "@/lib/procedures/connections";
 
 /** Send an invoice balance to the business's paired card terminal and wait for the tap. Hidden until a terminal provider is connected. */
 export function TerminalPay({ invoiceId, balance, onPaid }: { invoiceId: string; balance: number; onPaid: () => void }) {
-  const send = useServerFn(sendToTerminal);
-  const check = useServerFn(checkTerminal);
+  const send = sendToTerminal;
+  const check = checkTerminal;
   const [waiting, setWaiting] = useState(false);
   const { data: accounts = [] } = useQuery({ queryKey: [keys.paymentAccounts], queryFn: async () => (await terminalRepo.accounts()).data ?? [] });
   const ready = accounts.filter((a) => a.status === "connected" && ((a.settings as Record<string, string>)?.["device_id"] || (a.settings as Record<string, string>)?.["reader_id"]));
@@ -19,11 +18,11 @@ export function TerminalPay({ invoiceId, balance, onPaid }: { invoiceId: string;
   const go = async (provider: string) => {
     setWaiting(true);
     try {
-      const { id } = await send({ data: { invoiceId, provider, amount: balance } });
+      const { id } = await send({ invoiceId, provider, amount: balance });
       toast("Sent to the terminal — ask the client to tap their card");
       for (let i = 0; i < 60; i++) {
         await new Promise((r) => setTimeout(r, 3000));
-        const { status } = await check({ data: { id } });
+        const { status } = await check({ id });
         if (status === "completed") { toast.success("Card payment received"); onPaid(); return; }
         if (status !== "pending") { toast.error(`Terminal payment ${status}`); return; }
       }

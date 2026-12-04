@@ -1,8 +1,7 @@
 // Regenerates the API registries from the source tree. Run after adding a module file or an API route:
 //   npm run gen -w apps/api
 //  - src/rpc/registry.generated.ts     every src/modules/**/<name>.repository.ts and <name>.procedures.ts
-//  - src/fn/registry.generated.ts      remaining src/app/lib/*.functions.ts (being retired)
-//  - src/routes/registry.generated.ts  webhook/cron routes under src/app/routes
+//  - src/webhooks/registry.generated.ts every src/webhooks/<name>.ts
 import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 const walk = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)])) : []);
@@ -22,17 +21,9 @@ r += "\n/** Procedure modules: exported procedure(...) values, called as <module
 r += "export const procedureModules: Record<string, Record<string, unknown>> = {\n" + procs.map((f, i) => `  "${f.split(/[\\/]/).pop().replace(/\.procedures\.ts$/, "")}": p${i},\n`).join("") + "};\n";
 writeFileSync("src/rpc/registry.generated.ts", r);
 
-const fnFiles = walk("src/app/lib").filter((f) => f.endsWith(".functions.ts")).sort();
-let a = header;
-fnFiles.forEach((f, i) => (a += `import * as m${i} from "${imp(f, "src/fn")}";\n`));
-a += "\nexport const serverFnModules: Record<string, Record<string, unknown>> = {\n";
-fnFiles.forEach((f, i) => (a += `  "${f.split(/[\\/]/).pop().replace(/\.functions\.ts$/, "")}": m${i},\n`));
-a += "};\n";
-if (existsSync("src/fn")) writeFileSync("src/fn/registry.generated.ts", a);
-
-const routeFiles = walk("src/app/routes").filter((f) => f.endsWith(".ts")).sort();
+const hookFiles = walk("src/webhooks").filter((f) => f.endsWith(".ts") && !/webhook(s\.controller)?\.ts$|registry\.generated\.ts$/.test(f)).sort();
 let b = header;
-routeFiles.forEach((f, i) => (b += `import { Route as r${i} } from "${imp(f, "src/routes")}";\n`));
-b += "\nexport const apiRoutes = [" + routeFiles.map((_, i) => `r${i}`).join(", ") + "].map((r) => r.__mt_route);\n";
-writeFileSync("src/routes/registry.generated.ts", b);
-console.log(`registered ${repos.length} repository modules, ${procs.length} procedure modules, ${fnFiles.length} function modules, ${routeFiles.length} API routes`);
+hookFiles.forEach((f, i) => (b += `import { webhook as w${i} } from "${imp(f, "src/webhooks")}";\n`));
+b += "\n/** Every src/webhooks/<name>.ts (exported `webhook`). */\nexport const webhooks = [" + hookFiles.map((_, i) => `w${i}`).join(", ") + "];\n";
+writeFileSync("src/webhooks/registry.generated.ts", b);
+console.log(`registered ${repos.length} repository modules, ${procs.length} procedure modules, ${hookFiles.length} webhooks`);

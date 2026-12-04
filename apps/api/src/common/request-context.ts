@@ -16,6 +16,12 @@ export type Ctx = {
 };
 export const als = new AsyncLocalStorage<Ctx>();
 export const currentCtx = () => als.getStore();
+/** The incoming request being handled (a Web Request with the public app origin), e.g. to build links. */
+export function currentRequest(): Request {
+  const ctx = currentCtx();
+  if (!ctx) throw new Error("currentRequest() called outside a request");
+  return ctx.request;
+}
 
 /** Timezone sent by the browser (or mobile app); falls back to the default when missing or invalid. */
 export function timeZoneFrom(req: ExpressRequest): string {

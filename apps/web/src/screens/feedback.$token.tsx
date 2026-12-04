@@ -4,7 +4,7 @@ import { useQuery } from "@/lib/query";
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { toast } from "@/lib/toast";
-import { getFeedbackJob, submitFeedback } from "@/lib/public.functions";
+import { getFeedbackJob, submitFeedback } from "@/lib/procedures/public";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/feedback/$token")({
 
 function Feedback() {
   const { token } = Route.useParams();
-  const { data, isLoading } = useQuery({ queryKey: [keys.fb, token], queryFn: () => getFeedbackJob({ data: { token } }) });
+  const { data, isLoading } = useQuery({ queryKey: [keys.fb, token], queryFn: () => getFeedbackJob({ token }) });
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [sent, setSent] = useState(false);
@@ -34,7 +34,7 @@ function Feedback() {
   if (!data) return <div className="p-10 text-center">This link is not valid.</div>;
   async function send() {
     if (!rating) { toast.error("Pick a star rating"); return; }
-    await submitFeedback({ data: { token, rating, comment } });
+    await submitFeedback({ token, rating, comment });
     setSent(true);
   }
   return (

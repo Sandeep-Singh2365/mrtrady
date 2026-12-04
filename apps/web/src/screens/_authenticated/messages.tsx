@@ -1,8 +1,7 @@
 import { backOfficeRepo } from "@/lib/repos/backOffice";
 import { keys } from "@/lib/queryKeys";
 import { useState } from "react";
-import { useServerFn } from "@/compat/server-fn";
-import { getChannelStatus, sendOutbox } from "@/lib/messaging.functions";
+import { getChannelStatus, sendOutbox } from "@/lib/procedures/messaging";
 import { createFileRoute } from "@/compat/router";
 import { useQuery, useQueryClient } from "@/lib/query";
 import { format } from "date-fns";
@@ -36,7 +35,7 @@ function Messages() {
   const log = pg.rows;
 
   const status = useQuery({ queryKey: [keys.channelStatus], queryFn: () => getChannelStatus() }).data;
-  const send = useServerFn(sendOutbox);
+  const send = sendOutbox;
   async function sendNow() {
     try { const r = await send(); toast.success(`Sent ${r.sent} · failed ${r.failed} · waiting ${r.waiting}`); qc.invalidateQueries({ queryKey: [keys.messageLog] }); }
     catch (e) { toast.error((e as Error).message); }

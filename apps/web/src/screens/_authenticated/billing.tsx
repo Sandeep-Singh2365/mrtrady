@@ -3,7 +3,6 @@ import { keys } from "@/lib/queryKeys";
 import { createFileRoute } from "@/compat/router";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
-import { useServerFn } from "@/compat/server-fn";
 import { useQuery } from "@/lib/query";
 import { PageHeader } from "@/components/AppShell";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
@@ -11,7 +10,7 @@ import { useOrg } from "@/lib/data";
 import { useMe } from "@/lib/auth";
 import { accessState, seatLimit, subscriptionPrice, type Plan } from "@mrtrady/domain/saas";
 import { openSubscriptionCheckout } from "@/lib/paddle";
-import { billingPortal } from "@/lib/billing.functions";
+import { billingPortal } from "@/lib/procedures/billing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -24,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/billing")({
 function Billing() {
   const { data: o } = useOrg();
   const { data: me } = useMe();
-  const portal = useServerFn(billingPortal);
+  const portal = billingPortal;
   const [interval, setInterval] = useState<"month" | "year">("month");
   const [extra, setExtra] = useState(0);
   const [busy, setBusy] = useState(false);

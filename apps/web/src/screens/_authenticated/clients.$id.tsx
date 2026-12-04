@@ -23,8 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { NewJobDialog } from "./jobs.index";
 import { ClientAssets, ClientContacts, ClientTimeline } from "@/components/ClientPhase4";
 import { Attachments } from "@/components/JobPhase4";
-import { useServerFn } from "@/compat/server-fn";
-import { officeHubLink } from "@/lib/hub.functions";
+import { officeHubLink } from "@/lib/procedures/hub";
 
 export const Route = createFileRoute("/_authenticated/clients/$id")({
   head: () => ({ meta: [{ title: "Client — Mr Trady" }] }),
@@ -152,6 +151,6 @@ function ClientPage() {
 }
 
 function HubLinkButton({ clientId }: { clientId: string }) {
-  const make = useServerFn(officeHubLink);
-  return <Button variant="outline" onClick={async () => { try { const r = await make({ data: { clientId } }); await navigator.clipboard.writeText(r.link); toast.success("Client Hub sign-in link copied (works once, 7 days)"); } catch (e) { toast.error((e as Error).message); } }}>Copy Client Hub link</Button>;
+  const make = officeHubLink;
+  return <Button variant="outline" onClick={async () => { try { const r = await make({ clientId }); await navigator.clipboard.writeText(r.link); toast.success("Client Hub sign-in link copied (works once, 7 days)"); } catch (e) { toast.error((e as Error).message); } }}>Copy Client Hub link</Button>;
 }

@@ -1,4 +1,4 @@
-import { resolvePaddlePrice } from "@/lib/billing.functions";
+import { resolvePaddlePrice } from "@/lib/procedures/billing";
 
 const clientToken = process.env["NEXT_PUBLIC_PAYMENTS_CLIENT_TOKEN"] || undefined;
 
@@ -37,8 +37,8 @@ export async function openSubscriptionCheckout(o: { planId: string; interval: "m
   const suffix = o.interval === "year" ? "yearly" : "monthly";
   const others = [...new Set(o.extraOrgIds ?? [])].filter((id) => id !== o.orgId);
   // One plan item per business covered; the webhook re-verifies the payer owns/admins each business.
-  const items = [{ priceId: await resolvePaddlePrice({ data: { priceId: `${o.planId}_${suffix}`, environment: env } }), quantity: 1 + others.length }];
-  if (o.extraSeats > 0) items.push({ priceId: await resolvePaddlePrice({ data: { priceId: `extra_user_${suffix}`, environment: env } }), quantity: o.extraSeats });
+  const items = [{ priceId: await resolvePaddlePrice({ priceId: `${o.planId}_${suffix}`, environment: env }), quantity: 1 + others.length }];
+  if (o.extraSeats > 0) items.push({ priceId: await resolvePaddlePrice({ priceId: `extra_user_${suffix}`, environment: env }), quantity: o.extraSeats });
   window.Paddle.Checkout.open({
     items,
     customer: o.email ? { email: o.email } : undefined,

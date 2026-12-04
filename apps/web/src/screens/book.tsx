@@ -3,7 +3,7 @@ import { createFileRoute } from "@/compat/router";
 import { useQuery } from "@/lib/query";
 import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
-import { getBookingPage, submitBooking } from "@/lib/public.functions";
+import { getBookingPage, submitBooking } from "@/lib/procedures/public";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/book")({
 
 function Book() {
   const { b } = Route.useSearch();
-  const { data: biz } = useQuery({ queryKey: [keys.booking, b], queryFn: () => getBookingPage({ data: { b } }) });
+  const { data: biz } = useQuery({ queryKey: [keys.booking, b], queryFn: () => getBookingPage({ b }) });
   const [f, setF] = useState({ name: "", email: "", phone: "", address: "", description: "", preferred_time: "" });
   const [slot, setSlot] = useState<{ date: string; label: string; start: string } | null>(null);
   const [now, setNow] = useState<Date | null>(null);
@@ -54,7 +54,7 @@ function Book() {
     e.preventDefault();
     if (!f.email && !f.phone) { toast.error("Please give a phone number or email"); return; }
     setBusy(true);
-    try { await submitBooking({ data: { ...f, description: f.description.trim().length >= 3 ? f.description : chosen.length ? "Booked online" : f.description, ...(picked.length ? { service_ids: picked } : {}), ...(slot ? { preferred_time: slot.start, preferred_date: slot.date, preferred_window: slot.label } : {}), ...(b ? { b } : {}) } }); setDone(true); } catch (err) { toast.error((err as Error).message || "Could not send"); }
+    try { await submitBooking({ ...f, description: f.description.trim().length >= 3 ? f.description : chosen.length ? "Booked online" : f.description, ...(picked.length ? { service_ids: picked } : {}), ...(slot ? { preferred_time: slot.start, preferred_date: slot.date, preferred_window: slot.label } : {}), ...(b ? { b } : {}) }); setDone(true); } catch (err) { toast.error((err as Error).message || "Could not send"); }
     setBusy(false);
   }
 

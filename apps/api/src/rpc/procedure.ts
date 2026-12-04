@@ -29,8 +29,8 @@ export type Procedure<In, Out> = ((...input: undefined extends In ? [input?: In]
 
 type Ctx<A extends Access> = A extends "user" ? UserContext : Record<string, never>;
 
-export function procedure<A extends Access, Out>(o: { access: A }, handler: (a: { data: undefined; context: Ctx<A> }) => Out): Procedure<undefined, Out>;
-export function procedure<A extends Access, In, D, Out>(o: { access: A; input: (raw: In) => D }, handler: (a: { data: D; context: Ctx<A> }) => Out): Procedure<In, Out>;
+export function procedure<A extends Access, In, D, Out>(o: { access: A; input: (raw: In) => D }, handler: (a: { data: NoInfer<D>; context: Ctx<NoInfer<A>> }) => Out): Procedure<In, Out>;
+export function procedure<A extends Access, Out>(o: { access: A }, handler: (a: { data: undefined; context: Ctx<NoInfer<A>> }) => Out): Procedure<undefined, Out>;
 export function procedure(o: { access: Access; input?: (raw: any) => any }, handler: (a: { data: any; context: any }) => unknown) {
   const meta: ProcedureMeta = { access: o.access, ...(o.input ? { input: o.input } : {}), handler };
   const call = (async (input?: unknown) => runProcedure(meta, input)) as Procedure<unknown, unknown>;

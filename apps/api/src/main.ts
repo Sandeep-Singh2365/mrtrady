@@ -10,8 +10,7 @@ import { postgrestFetch } from "./common/postgrest-fetch";
 import { AuthController } from "./auth/auth.controller";
 import { DataController } from "./data/data.controller";
 import { StorageController } from "./storage/storage.controller";
-import { FunctionsController, serverFnIds } from "./fn/fn.controller";
-import { RoutesController } from "./routes/routes.controller";
+import { WebhooksController } from "./webhooks/webhooks.controller";
 import { RpcController, rpcIds } from "./rpc/rpc.controller";
 import { maybeTickInBackground, startScheduler } from "./scheduler/scheduler";
 import { CronController } from "./scheduler/cron.controller";
@@ -23,11 +22,11 @@ class HealthController {
   async health() {
     const db = await pool.query("select 1 as ok").then(() => "ok", (e) => `error: ${e.message}`);
     const rest = await postgrestFetch(config.postgrestUrl + "/").then((r) => (r.ok ? "ok" : `status ${r.status}`), (e) => `error: ${e.message}`);
-    return { status: db === "ok" && rest === "ok" ? "ok" : "degraded", db, postgrest: rest, functions: serverFnIds().length, operations: rpcIds().length, time: new Date().toISOString() };
+    return { status: db === "ok" && rest === "ok" ? "ok" : "degraded", db, postgrest: rest, operations: rpcIds().length, time: new Date().toISOString() };
   }
 }
 
-@Module({ controllers: [HealthController, CronController, AuthController, RpcController, DataController, StorageController, FunctionsController, RoutesController] })
+@Module({ controllers: [HealthController, CronController, AuthController, RpcController, DataController, StorageController, WebhooksController] })
 class AppModule {}
 
 async function bootstrap() {
@@ -36,7 +35,7 @@ async function bootstrap() {
   app.set("trust proxy", true);
   app.use(cookieParser());
   // Raw bodies where the original code needs exact bytes (webhook signatures, file uploads, proxied queries).
-  app.use(["/api/rpc", "/api/data", "/api/public", "/api/storage", "/api/fn"], express.raw({ type: () => true, limit: "30mb" }));
+  app.use(["/api/rpc", "/api/data", "/api/public", "/api/storage"], express.raw({ type: () => true, limit: "30mb" }));
   app.use(express.json({ limit: "2mb" }));
   // CSRF: state-changing calls must carry a custom header (browsers can't add it cross-site without CORS approval)
   // or a Bearer token (mobile app). Public webhooks are exempt.

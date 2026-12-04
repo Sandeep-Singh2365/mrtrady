@@ -19,32 +19,7 @@
       "node"
     ],
     "baseUrl": ".",
-    "paths": {
-      "@tanstack/react-start": [
-        "./src/compat/react-start.ts"
-      ],
-      "@tanstack/react-start/server": [
-        "./src/compat/react-start-server.ts"
-      ],
-      "@tanstack/react-router": [
-        "./src/compat/react-router.ts"
-      ],
-      "@/integrations/supabase/client.server": [
-        "./src/compat/supabase/client.server.ts"
-      ],
-      "@/integrations/supabase/auth-middleware": [
-        "./src/compat/supabase/auth-middleware.ts"
-      ],
-      "@/integrations/supabase/cron-auth": [
-        "./src/compat/supabase/cron-auth.ts"
-      ],
-      "@/*": [
-        "./src/app/*"
-      ],
-      "@supabase/supabase-js": [
-        "./src/compat/supabase-js.ts"
-      ]
-    }
+    "paths": {}
   },
   "include": [
     "src/**/*.ts"

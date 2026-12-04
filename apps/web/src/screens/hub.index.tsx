@@ -1,7 +1,7 @@
 import { createFileRoute } from "@/compat/router";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
-import { requestHubLink } from "@/lib/hub.functions";
+import { requestHubLink } from "@/lib/procedures/hub";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -24,7 +24,7 @@ function HubSignIn() {
         {sent ? (
           <p className="text-sm">If that email is on our books, a sign-in link is on its way. It works once, for one hour.</p>
         ) : (
-          <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); setBusy(true); try { await requestHubLink({ data: { email } }); setSent(true); } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); } }}>
+          <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); setBusy(true); try { await requestHubLink({ email }); setSent(true); } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); } }}>
             <p className="text-sm text-muted-foreground">Enter the email we have for you. We'll send a link — no password needed.</p>
             <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" aria-label="Email" />
             <Button className="w-full" disabled={busy}>Email me a sign-in link</Button>

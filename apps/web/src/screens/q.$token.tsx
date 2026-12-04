@@ -4,8 +4,8 @@ import { useQuery, useQueryClient } from "@/lib/query";
 import { useState } from "react";
 import { format } from "date-fns";
 import { toast } from "@/lib/toast";
-import { askQuoteQuestion, getPublicQuote, respondToQuote } from "@/lib/public.functions";
-import { paymentsEnabled, payQuoteDeposit } from "@/lib/payments.functions";
+import { askQuoteQuestion, getPublicQuote, respondToQuote } from "@/lib/procedures/public";
+import { paymentsEnabled, payQuoteDeposit } from "@/lib/procedures/payments";
 import { calcTotals, depositAmount, money, quoteActiveLines, quoteOptions } from "@mrtrady/domain/money";
 import { SignaturePad } from "@/components/SignaturePad";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,7 @@ const blobToDataUrl = (b: Blob) =>
 function PublicQuote() {
   const { token } = Route.useParams();
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: [keys.pq, token], queryFn: () => getPublicQuote({ data: { token } }) });
+  const { data, isLoading } = useQuery({ queryKey: [keys.pq, token], queryFn: () => getPublicQuote({ token }) });
   const [name, setName] = useState("");
   const [reason, setReason] = useState("");
   const [declining, setDeclining] = useState(false);
@@ -56,14 +56,14 @@ function PublicQuote() {
   const depositDue = Math.round((deposit - Number(q.deposit_paid)) * 100) / 100;
   async function payDeposit() {
     setBusy(true);
-    try { const r = await payQuoteDeposit({ data: { token } }); window.location.assign(r.url); } catch (e) { toast.error((e as Error).message); setBusy(false); }
+    try { const r = await payQuoteDeposit({ token }); window.location.assign(r.url); } catch (e) { toast.error((e as Error).message); setBusy(false); }
   }
 
   async function respond(accept: boolean, sig?: Blob) {
     if (!name.trim()) { toast.error("Please type your name"); return; }
     setBusy(true);
     try {
-      await respondToQuote({ data: { token, accept, name, reason, option: chosen ?? undefined, addons: addonLines.filter((l) => l.selected).map((l) => l.id), signature: sig ? await blobToDataUrl(sig) : undefined } });
+      await respondToQuote({ token, accept, name, reason, option: chosen ?? undefined, addons: addonLines.filter((l) => l.selected).map((l) => l.id), signature: sig ? await blobToDataUrl(sig) : undefined });
       toast.success(accept ? "Thanks — quote accepted!" : "Thanks for letting us know");
       qc.invalidateQueries({ queryKey: [keys.pq, token] });
     } catch { toast.error("Something went wrong, please try again"); }
@@ -180,7 +180,7 @@ function QuestionBox({ token, messages, business, phone, email }: { token: strin
   async function ask() {
     if (!name.trim() || body.trim().length < 2) { toast.error("Add your name and a question"); return; }
     setBusy(true);
-    try { await askQuoteQuestion({ data: { token, name, body } }); setBody(""); toast.success(`Sent — ${business} will reply here`); await qc.invalidateQueries({ queryKey: [keys.pq, token] }); }
+    try { await askQuoteQuestion({ token, name, body }); setBody(""); toast.success(`Sent — ${business} will reply here`); await qc.invalidateQueries({ queryKey: [keys.pq, token] }); }
     catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
   return (

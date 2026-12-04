@@ -13,6 +13,8 @@ export type Ctx = {
 };
 export declare const als: AsyncLocalStorage<Ctx>;
 export declare const currentCtx: () => Ctx | undefined;
+/** The incoming request being handled (a Web Request with the public app origin), e.g. to build links. */
+export declare function currentRequest(): Request;
 /** Timezone sent by the browser (or mobile app); falls back to the default when missing or invalid. */
 export declare function timeZoneFrom(req: ExpressRequest): string;
 export declare const ACCESS_COOKIE = "mt_at";
