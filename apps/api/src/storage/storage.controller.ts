@@ -18,6 +18,18 @@ function fail(res: Response, e: unknown) {
   return res.status(500).json({ error: "Storage error" });
 }
 
+/**
+ * Files are served from the app's own origin, so a file that a browser would run as a page must not get scripts:
+ * SVG can carry <script>. Everything else is served as data (unknown types download as octet-stream; nosniff is set
+ * for every API response in main.ts). Images still display in <img> tags: this policy only applies when the file is
+ * opened as a page.
+ */
+export function setFileType(res: Response, path: string) {
+  const type = guessType(path);
+  res.setHeader("content-type", type);
+  if (type === "image/svg+xml") res.setHeader("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox");
+}
+
 /** Files: upload / download / signed URL / remove / public URL, with the same access rules as their records. */
 @Controller("api/storage")
 export class StorageController {
@@ -49,7 +61,7 @@ export class StorageController {
     try {
       const p = pathOf(path);
       const bytes = await storage.download(await caller(req), bucket, p);
-      res.setHeader("content-type", guessType(p));
+      setFileType(res, p);
       res.setHeader("cache-control", "private, max-age=60");
       return res.send(bytes);
     } catch (e) { return fail(res, e); }
@@ -59,7 +71,7 @@ export class StorageController {
   async publicFile(@Res() res: Response, @Param("bucket") bucket: string, @Param("path") path: string | string[]) {
     try {
       const p = pathOf(path);
-      res.setHeader("content-type", guessType(p));
+      setFileType(res, p);
       res.setHeader("cache-control", "public, max-age=3600");
       return res.send(await storage.readPublic(bucket, p));
     } catch (e) { return fail(res, e); }
@@ -77,7 +89,7 @@ export class StorageController {
   async signed(@Res() res: Response, @Param("token") token: string, @Query("download") download?: string) {
     try {
       const r = await storage.readSigned(token);
-      res.setHeader("content-type", guessType(r.path));
+      setFileType(res, r.path);
       res.setHeader("cache-control", "private, max-age=300");
       if (download != null) res.setHeader("content-disposition", `attachment; filename="${(download || r.path.split("/").pop() || "file").replace(/"/g, "")}"`);
       return res.send(r.bytes);
