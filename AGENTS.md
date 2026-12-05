@@ -38,6 +38,7 @@
 - Before finishing any task run from the repo root: `npm run typecheck`, `npm test`, `npm run build`, and with the local stack up `npm run smoke`.
 - Never commit `.env*` (except examples), database dumps, storage exports or secrets.
 - Never weaken RLS, tenant isolation or the CSRF check to make something work.
+- Record every behaviour/limit/platform choice in `docs/DECISIONS.md` (what, where, how to change); keep `docs/SECURITY.md` current.
 
 ## Architecture rules
 - App pages: `apps/web/src/screens/_authenticated/` rendered by `apps/web/app/(app)/**/page.tsx`; data through repositories/procedures + `@/lib/query`; RLS is the security boundary.

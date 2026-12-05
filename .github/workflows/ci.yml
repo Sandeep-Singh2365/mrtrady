@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci --no-audit --no-fund
+      - name: No known high-severity advisories in production dependencies
+        run: npm audit --omit=dev --audit-level=high
       - name: Generated contracts and stubs are up to date
         run: npm run check:contracts
       - run: npm run typecheck

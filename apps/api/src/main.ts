@@ -33,6 +33,14 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false, logger: ["error", "warn", "log"] });
   app.set("trust proxy", true);
   app.use(cookieParser());
+  // Security headers for API responses (the web app sets its own in next.config.ts). Sign-in and data responses are
+  // per-user, so no browser or proxy may store them.
+  app.disable("x-powered-by");
+  app.use((req: express.Request, res: express.Response, next: express.NextFunction) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    if (req.path.startsWith("/api/auth") || req.path.startsWith("/api/rpc")) res.setHeader("Cache-Control", "no-store");
+    next();
+  });
   // Raw bodies where the original code needs exact bytes (webhook signatures, file uploads, proxied queries).
   app.use(["/api/rpc", "/api/public", "/api/storage"], express.raw({ type: () => true, limit: "30mb" }));
   app.use(express.json({ limit: "2mb" }));

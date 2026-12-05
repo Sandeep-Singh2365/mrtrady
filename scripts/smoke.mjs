@@ -74,6 +74,14 @@ ok("download via signed url", dl.status === 200 && dl.body === "hello");
 const signB = await b.json(`/api/storage/object/sign/job-files/${path}`, "POST", { expiresIn: 60 });
 ok("b cannot sign a's file", signB.status === 404);
 
+// stored files are served from our origin: an SVG (which can carry scripts) must come back with a no-script policy
+const svgPath = `${orgId}/smoke/${stamp}.svg`;
+await a.req(`/api/storage/object/job-files/${svgPath}`, { method: "POST", headers: { "content-type": "image/svg+xml" }, body: '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>' });
+const svg = await a.req(`/api/storage/object/authenticated/job-files/${svgPath}`);
+ok("svg files cannot run scripts", svg.status === 200 && /sandbox/.test(svg.headers.get("content-security-policy") ?? ""), String(svg.headers.get("content-security-policy")));
+const rpcHdr = await a.rpc("workspace.me");
+ok("data responses are not cacheable", rpcHdr.headers?.get("cache-control") === "no-store", String(rpcHdr.headers?.get("cache-control")));
+
 // procedures: signed-in only ones refuse signed-out callers
 const fnAnon = await session().rpc("account.deleteMyAccount", { confirm: "" });
 ok("procedure requires sign-in", fnAnon.status === 401, String(fnAnon.status));

@@ -1,0 +1,17 @@
+# Weekly dependency update PRs. Minor/patch updates arrive as one grouped PR per ecosystem; majors come one by one
+# so each can be checked (CI runs typecheck, tests, build and the end-to-end checks on every PR).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday, timezone: Australia/Brisbane }
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: monthly }
